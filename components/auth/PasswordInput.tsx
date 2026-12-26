@@ -1,10 +1,8 @@
-// components/auth/PasswordInput.tsx — password field with a show/hide toggle
-
 "use client";
 
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import styles from "./auth.module.css";
 
 export function PasswordInput({
   id,
@@ -24,8 +22,8 @@ export function PasswordInput({
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className="relative">
-      <Input
+    <div className={styles.passwordWrap}>
+      <input
         id={id}
         type={visible ? "text" : "password"}
         value={value}
@@ -34,15 +32,16 @@ export function PasswordInput({
         autoComplete={autoComplete}
         minLength={minLength}
         required
-        className="h-11 border-input bg-background px-3.5 pr-12 text-[16px] sm:h-10 sm:pr-11 sm:text-[14px]"
+        className={`${styles.input} ${styles.passwordInput}`}
       />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Hide password" : "Show password"}
-        className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:right-1.5 sm:size-8"
+        aria-pressed={visible}
+        className={styles.passwordToggle}
       >
-        {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        {visible ? <EyeOff size={18} /> : <Eye size={18} />}
       </button>
     </div>
   );
