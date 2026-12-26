@@ -1,0 +1,355 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-tertiary: var(--brand-tertiary);
+  --color-brand-quaternary: var(--brand-quaternary);
+  --color-positive: var(--positive);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+  --color-chart-scale-pattern-color: var(----chart-scale-pattern-color);
+  --color-chart-scale-05: var(----chart-scale-05);
+  --color-chart-scale-04: var(----chart-scale-04);
+  --color-chart-scale-03: var(----chart-scale-03);
+  --color-chart-scale-02: var(----chart-scale-02);
+  --color-chart-scale-01: var(----chart-scale-01);
+  --color-chart-label: var(----chart-label);
+  --color-chart-marker-foreground: var(----chart-marker-foreground);
+  --color-chart-marker-border: var(----chart-marker-border);
+  --color-chart-marker-background: var(----chart-marker-background);
+  --chart-tooltip-muted: var(----chart-tooltip-muted);
+  --chart-tooltip-foreground: var(----chart-tooltip-foreground);
+  --chart-tooltip-background: var(----chart-tooltip-background);
+  --chart-brush-border: var(----chart-brush-border);
+  --color-chart-grid: var(----chart-grid);
+  --color-chart-crosshair: var(----chart-crosshair);
+  --chart-line-secondary: var(----chart-line-secondary);
+  --chart-line-primary: var(----chart-line-primary);
+  --color-chart-foreground-muted: var(----chart-foreground-muted);
+  --color-chart-foreground: var(----chart-foreground);
+  --color-chart-background: var(----chart-background);
+}
+
+/* Light theme (default) */
+:root {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f5f5f5;
+  --muted-foreground: #525252;
+  --accent: #f5f5f5;
+  --accent-foreground: #0a0a0a;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #0a0a0a1a;
+  --input: #0a0a0a1a;
+  --ring: #ff4500;
+  --positive: #16a34a;
+  --brand: #ff4500;
+  --brand-foreground: #ffffff;
+  --brand-accent: #ff6b35;
+  --brand-secondary: #b357dd;
+  --brand-tertiary: #46ad8c;
+  --brand-quaternary: #21cef6;
+  --chart-1: #ff4500;
+  --chart-2: #a855f7;
+  --chart-3: #22c55e;
+  --chart-4: #3b82f6;
+  --chart-5: #f59e0b;
+  --radius: 1.25rem;
+  --sidebar: #f5f5f5;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #0a0a0a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e5e5e5;
+  --sidebar-accent-foreground: #0a0a0a;
+  --sidebar-border: #0a0a0a1a;
+  --sidebar-ring: #ff4500;
+  --font-sans: "Geist", "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-heading: "Geist", "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  --chart-background: oklch(1 0 0);
+  --chart-foreground: oklch(0.145 0.004 285);
+  --chart-foreground-muted: oklch(0.55 0.014 260);
+  --chart-line-primary: var(--chart-1);
+  --chart-line-secondary: var(--chart-2);
+  --chart-crosshair: oklch(0.4 0.1828 274.34);
+  --chart-grid: oklch(0.9 0 0);
+  --chart-brush-border: var(--chart-grid);
+  --chart-tooltip-background: var(--popover);
+  --chart-tooltip-foreground: var(--popover-foreground);
+  --chart-tooltip-muted: var(--muted-foreground);
+  --chart-marker-background: oklch(0.97 0.005 260);
+  --chart-marker-border: oklch(0.85 0.01 260);
+  --chart-marker-foreground: oklch(0.3 0.01 260);
+  --chart-label: oklch(0.45 0.01 260);
+  --chart-scale-01: oklch(0.98 0.003 106);
+  --chart-scale-02: oklch(0.92 0.008 106);
+  --chart-scale-03: oklch(0.82 0.015 106);
+  --chart-scale-04: oklch(0.68 0.02 106);
+  --chart-scale-05: oklch(0.55 0.025 106);
+  --chart-scale-pattern-color: oklch(0.96 0.005 106);
+}
+
+/* Dark theme (shadcn .dark) */
+.dark {
+  --background: #050505;
+  --foreground: #fafafa;
+  --card: #0a0a0a;
+  --card-foreground: #fafafa;
+  --popover: #0a0a0a;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #050505;
+  --secondary: #0f0f0f;
+  --secondary-foreground: #fafafa;
+  --muted: #0f0f0f;
+  --muted-foreground: #a1a1aa;
+  --accent: #141414;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #ffffff0a;
+  --input: #ffffff0a;
+  --ring: #ff4500;
+  --positive: #22c55e;
+  --brand: #ff4500;
+  --brand-foreground: #ffffff;
+  --brand-accent: #ff6b35;
+  --brand-quaternary: #39d4f7; /* the only brand-family value that shifts on ink */
+  --chart-1: #ff4500;
+  --chart-2: #a855f7;
+  --chart-3: #22c55e;
+  --chart-4: #3b82f6;
+  --chart-5: #f59e0b;
+  --sidebar: #0a0a0a;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #050505;
+  --sidebar-accent: #141414;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #ffffff0a;
+  --sidebar-ring: #ff4500;
+  --chart-background: oklch(0.145 0 0);
+  --chart-foreground: oklch(0.45 0 0);
+  --chart-foreground-muted: oklch(0.65 0.01 260);
+  --chart-crosshair: oklch(0.45 0 0);
+  --chart-grid: oklch(0.25 0 0);
+  --chart-brush-border: var(--chart-grid);
+  --chart-marker-background: oklch(0.25 0.01 260);
+  --chart-marker-border: oklch(0.4 0.01 260);
+  --chart-marker-foreground: oklch(0.9 0 0);
+  --chart-label: oklch(0.75 0.01 260);
+  --chart-scale-01: oklch(0.28 0.03 270);
+  --chart-scale-02: oklch(0.38 0.04 270);
+  --chart-scale-03: oklch(0.48 0.05 270);
+  --chart-scale-04: oklch(0.58 0.06 270);
+  --chart-scale-05: oklch(0.68 0.07 270);
+  --chart-scale-pattern-color: oklch(0.145 0 0);
+}
+
+.max-w-frame {
+  max-width: 108rem;
+  margin-inline: auto;
+}
+
+/* Trust spine — a warm full-bleed band; each concept card carries its station hue
+   from the gate-chain system (gate / mandate / receipt / agents). */
+.trust-band {
+  --band: color-mix(in oklab, var(--brand) 7%, var(--background));
+  background: var(--band);
+}
+
+.trust-card {
+  --station: var(--border);
+  border: 1px solid var(--station);
+}
+
+.trust-card[data-station="gate"] {
+  --station: color-mix(in oklab, var(--brand) 40%, var(--card));
+}
+
+.trust-card[data-station="mandate"] {
+  --station: color-mix(in oklab, var(--brand-tertiary) 30%, var(--card));
+}
+
+.trust-card[data-station="receipt"] {
+  --station: color-mix(in oklab, var(--brand-quaternary) 30%, var(--card));
+}
+
+.trust-card[data-station="agents"] {
+  --station: color-mix(in oklab, var(--brand-secondary) 30%, var(--card));
+}
+
+/* Responsive tables — below `sm` (phones), each row becomes a stacked card of
+   label/value pairs. Cells render their column name from `data-label`; cells
+   without the attribute (e.g. empty-state colSpan rows) render as plain text.
+   Long badges shrink and wrap instead of forcing a horizontal scroll. */
+@utility table-cards {
+  @media (width < 40rem) {
+    display: block;
+
+    & > thead {
+      display: none;
+    }
+
+    & > tbody {
+      display: block;
+    }
+
+    & > tbody > tr {
+      display: block;
+      border-bottom: 1px solid var(--border);
+      padding-block: 0.75rem;
+    }
+
+    & > tbody > tr:last-child {
+      border-bottom: 0;
+    }
+
+    & > tbody > tr > td {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.125rem 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    /* loading / empty-state rows span the full width as plain text */
+    & > tbody > tr > td:only-child {
+      display: block;
+    }
+
+    & > tbody > tr > td[data-label]::before {
+      content: attr(data-label);
+      flex: 0 0 6rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+    }
+
+    & > tbody > tr > td [data-slot="badge"] {
+      white-space: normal;
+      height: auto;
+      flex-shrink: 1;
+      min-width: 0;
+    }
+
+    & > tfoot {
+      display: block;
+    }
+
+    & > tfoot > tr {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border);
+      padding-block: 0.75rem;
+    }
+
+    & > tfoot > tr > td {
+      padding: 0;
+      white-space: normal;
+    }
+  }
+}
+
+/* Rule-in — the system entrance (fade + 40px rise + .985 scale). */
+@keyframes rule-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rule-in {
+  animation: rule-in 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    caret-color: var(--brand);
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 24%, transparent);
+    color: var(--foreground);
+  }
+  html {
+    @apply font-sans;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 30%, var(--background)) var(--background);
+  }
+  h1, h2, h3, h4 {
+    @apply font-heading tracking-[-0.02em];
+  }
+}
