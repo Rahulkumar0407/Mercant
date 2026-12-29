@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "server_error", message: "webhook secret not configured" }, { status: 500 });
   }
 
-  if (!verifyWebhookSignature(rawBody, signature, secret)) {
+  if (!signature || !verifyWebhookSignature(rawBody, signature, secret)) {
     return NextResponse.json({ error: "unauthorized", message: "invalid signature" }, { status: 401 });
   }
 

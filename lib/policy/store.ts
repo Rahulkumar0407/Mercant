@@ -11,7 +11,7 @@ import {
   type GateVerdict,
 } from "@/lib/policy/types";
 import { createMandate, signMandate } from "@/lib/policy/mandate";
-import { buildReceiptBody, signReceipt } from "@/lib/policy/receipt";
+import { buildReceiptBody, getPolicySigningSecret, signReceipt } from "@/lib/policy/receipt";
 
 export const MERCHANT_ID = "kindred-coffee-supply";
 export const DEFAULT_MANDATE_LIMITS = {
@@ -196,7 +196,7 @@ export async function issueReceipt(params: {
     razorpayIds: params.razorpayIds,
   });
 
-  const secret = process.env.POLICY_SIGNING_SECRET ?? "kindred-demo-secret";
+  const secret = getPolicySigningSecret();
   const signature = signReceipt(body, secret);
 
   const { data: last } = await supabase

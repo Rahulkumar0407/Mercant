@@ -1,17 +1,39 @@
-// app/api/agent/stream/route.ts - Real SSE streaming for the Buyer Agent graph
-// Runs the LangGraph Buyer Agent and streams node/tool/gate/receipt events.
+// app/api/agent/stream/route.ts - Real SSE streaming for the Buyer Agent graph (auth + rate-limited)
 
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createBuyerGraph } from "@/lib/agent/buyer-graph";
 import { getMemoryCheckpointer } from "@/lib/agent/checkpointer";
+import { getSessionProfile } from "@/lib/auth";
+import { rateLimit, getClientKey } from "@/lib/rate-limit";
 
 export const instant = false;
 
+const MAX_BUDGET_PAISE = 10_000_000; // ₹1,00,000 hard upper bound
+
+function sanitizeSegment(raw: string): string {
+  return raw.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+}
+
 export async function GET(request: NextRequest) {
+  const profile = await getSessionProfile();
+  if (!profile) {
+    return NextResponse.json({ error: "unauthorized", message: "sign in first" }, { status: 401 });
+  }
+
+  const limit = rateLimit(`stream:${getClientKey(request, profile.userId)}`, 10, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json({ error: "rate_limited", message: "too many requests" }, { status: 429 });
+  }
+
   const { searchParams } = new URL(request.url);
-  const goal = searchParams.get("goal") ?? "set up a home espresso station";
-  const budget = parseInt(searchParams.get("budget") ?? "80000", 10);
-  const threadId = searchParams.get("thread") ?? `stream-${Date.now().toString(36)}`;
+  const goal = (searchParams.get("goal") ?? "set up a home espresso station").slice(0, 400);
+  const rawBudget = parseInt(searchParams.get("budget") ?? "80000", 10);
+  const budget =
+    Number.isFinite(rawBudget) && rawBudget > 0
+      ? Math.min(rawBudget, MAX_BUDGET_PAISE)
+      : 80000;
+  const rawThread = sanitizeSegment(searchParams.get("thread") ?? "") || `stream-${Date.now().toString(36)}`;
+  const threadId = `user:${profile.userId}:${rawThread}`;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({

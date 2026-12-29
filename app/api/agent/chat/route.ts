@@ -38,7 +38,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_request", message: "message is required" }, { status: 400 });
   }
   const history = Array.isArray(body?.history) ? body.history : [];
-  const sessionId = (body?.sessionId as string | undefined) || `chat-${Date.now().toString(36)}`;
+  const rawSession = typeof body?.sessionId === "string" ? body.sessionId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48) : "";
+  const sessionId = `anon:${rawSession || `chat-${Date.now().toString(36)}`}`;
 
   const limit = rateLimit(`chat:${getClientKey(request, sessionId)}`, 30, 60_000);
   if (!limit.allowed) {

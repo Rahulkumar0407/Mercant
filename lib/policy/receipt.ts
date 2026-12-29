@@ -54,6 +54,14 @@ export function verifyReceipt(body: ReceiptCanonicalBody): boolean {
   return computed === receiptHash;
 }
 
+export function getPolicySigningSecret(): string {
+  const secret = process.env.POLICY_SIGNING_SECRET?.trim();
+  if (!secret) {
+    throw new Error("POLICY_SIGNING_SECRET is not configured");
+  }
+  return secret;
+}
+
 export function signReceipt(body: ReceiptCanonicalBody, secret: string): string {
   return createHash("sha256").update(JSON.stringify(body) + secret).digest("hex");
 }
