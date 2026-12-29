@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, Loader2, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +17,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  PaymentStatusBadge,
+  PolicyVerdictBadge,
+  ReceiptVerificationBadge,
+} from "@/components/status";
+import { TestModeIndicator } from "@/components/shell/TestModeIndicator";
 import { cn } from "@/lib/utils";
 import { formatPaise } from "@/lib/data/products";
 
@@ -160,7 +166,7 @@ export function BuyWithAgentButton({
       <button
         type="button"
         disabled
-        className="inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-md border border-border bg-muted px-4 text-sm font-medium text-muted-foreground sm:h-10 sm:w-auto sm:px-6"
+        className="inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-full border border-border bg-muted px-6 text-[14px] font-medium text-muted-foreground sm:w-auto"
       >
         Sold out
       </button>
@@ -171,38 +177,49 @@ export function BuyWithAgentButton({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
-          <Button
-            variant="outline"
-            className="h-11 w-full rounded-md border-border bg-background text-sm font-medium hover:bg-muted sm:h-10 sm:w-auto sm:px-6"
+          <button
+            type="button"
+            className={cn(
+              "group inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border px-6 text-[14px] font-medium transition-all duration-150 active:scale-[0.98] sm:w-auto",
+              "border-[#79A0FC]/55 bg-[#15151D] text-[#FAF5EA] shadow-[0_8px_20px_-10px_rgba(21,21,29,0.55)] hover:border-[#79A0FC] hover:bg-[#1E1E29]",
+              "dark:border-[#79A0FC]/60 dark:bg-[#FAF5EA] dark:text-[#15151D] dark:hover:bg-white",
+            )}
           />
         }
       >
+        <Sparkles
+          className="size-4 text-[#FFD84D] transition-transform duration-200 group-hover:scale-110 dark:text-[#B88B00]"
+          aria-hidden="true"
+        />
         Buy with agent
       </DialogTrigger>
 
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogDescription className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            Buyer agent · zero human clicks
-          </DialogDescription>
-          <DialogTitle className="text-[16px] font-medium">
-            {name} — {formatPaise(pricePaise)}
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border-border bg-card sm:max-w-lg">
+        <DialogHeader className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2 pr-6">
+            <DialogDescription className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground">
+              Buyer agent · zero human clicks
+            </DialogDescription>
+            <TestModeIndicator />
+          </div>
+          <DialogTitle className="font-display text-[19px] font-semibold tracking-[-0.015em] text-foreground">
+            {name} — <span className="font-mono tabular-nums">{formatPaise(pricePaise)}</span>
           </DialogTitle>
         </DialogHeader>
 
         {/* The run, step by step */}
-        <ol className="flex flex-col gap-2.5">
+        <ol className="flex flex-col gap-2.5 rounded-xl border border-border bg-background/60 p-3.5">
           {steps.map((label, i) => {
             const state = stateFor(i);
             return (
               <li key={label} className="flex items-center gap-3">
                 <span
-                  aria-hidden
+                  aria-hidden="true"
                   className={cn(
-                    "flex size-[18px] shrink-0 items-center justify-center rounded-full border",
-                    state === "done" && "border-positive/40 bg-positive/10 text-positive",
-                    state === "active" && "border-brand/40 bg-brand/10 text-brand",
-                    state === "failed" && "border-destructive/40 bg-destructive/10 text-destructive",
+                    "flex size-5 shrink-0 items-center justify-center rounded-full border",
+                    state === "done" && "border-transparent bg-[var(--status-ok-bg,#dcfce7)] text-[var(--status-ok-fg,#166534)]",
+                    state === "active" && "border-[#79A0FC] bg-[#79A0FC]/15 text-[#1D4ED8] dark:text-[#93B4FD]",
+                    state === "failed" && "border-transparent bg-[var(--status-stop-bg,#fee2e2)] text-[var(--status-stop-fg,#991b1b)]",
                     state === "skipped" && "border-border text-muted-foreground/40",
                     state === "pending" && "border-border text-muted-foreground/40",
                   )}
@@ -214,8 +231,8 @@ export function BuyWithAgentButton({
                 <span
                   className={cn(
                     "text-[13px] leading-snug",
-                    state === "pending" && "text-muted-foreground/60",
-                    state === "skipped" && "text-muted-foreground/50 line-through decoration-border",
+                    state === "pending" && "text-muted-foreground/70",
+                    state === "skipped" && "text-muted-foreground/60 line-through decoration-border",
                     state === "failed" && "font-medium text-destructive",
                     (state === "done" || state === "active") && "text-foreground",
                   )}
@@ -227,39 +244,38 @@ export function BuyWithAgentButton({
           })}
         </ol>
 
-        {/* Outcome */}
+        {/* Outcome: captured (independent status badges) */}
         {result?.status === "captured" && (
-          <div className="rounded-xl border border-positive/30 bg-positive/5 p-4">
-            <div className="flex items-center justify-between gap-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-positive">
-                Order captured · test mode
-              </span>
-              <span className="font-mono text-[13px] tabular-nums text-foreground">
+          <div className="space-y-3 rounded-xl border border-border bg-background/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <PolicyVerdictBadge status="approved" size="sm" />
+                <PaymentStatusBadge status="captured" size="sm" />
+                {result.receiptId && <ReceiptVerificationBadge status="verified" size="sm" />}
+              </div>
+              <span className="font-mono text-[14px] font-semibold tabular-nums text-foreground">
                 {formatPaise(result.totalPaise ?? 0)}
               </span>
             </div>
-            <dl className="mt-3 flex flex-col gap-1.5">
+            <dl className="flex flex-col gap-1.5 border-t border-border pt-2.5 text-[12px]">
               <div className="flex items-center justify-between gap-4">
                 <dt className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">Order</dt>
-                <dd className="font-mono text-[11.5px] text-foreground">{result.orderId}</dd>
+                <dd className="font-mono text-foreground">{result.orderId}</dd>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <dt className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">Payment</dt>
-                <dd className="flex items-center gap-2 font-mono text-[11.5px] text-foreground">
-                  {result.paymentId}
-                  <span className="rounded-sm border border-border px-1 py-px font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
-                    test
-                  </span>
-                </dd>
+                <dd className="font-mono text-foreground">{result.paymentId}</dd>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <dt className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">Receipt</dt>
-                <dd className="font-mono text-[11.5px] text-foreground">{result.receiptId}</dd>
+                <dd className="font-mono text-foreground">{result.receiptId}</dd>
               </div>
               {result.receiptHash && (
                 <div className="flex items-center justify-between gap-4">
                   <dt className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">Hash</dt>
-                  <dd className="truncate font-mono text-[11px] text-foreground/60">#{result.receiptHash.slice(0, 20)}…</dd>
+                  <dd className="truncate font-mono text-[11px] text-muted-foreground">
+                    #{result.receiptHash.slice(0, 20)}…
+                  </dd>
                 </div>
               )}
             </dl>
@@ -267,30 +283,35 @@ export function BuyWithAgentButton({
         )}
 
         {result?.status === "created" && (
-          <div className="rounded-xl border border-border bg-muted/40 p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-              Order created · capture pending
-            </p>
-            <p className="mt-2 font-mono text-[11.5px] text-foreground">{result.orderId}</p>
-            {result.message && <p className="mt-1 text-[12px] text-muted-foreground">{result.message}</p>}
+          <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <PolicyVerdictBadge status="approved" size="sm" />
+              <PaymentStatusBadge status="pending" size="sm" />
+            </div>
+            <p className="font-mono text-[12px] text-foreground">{result.orderId}</p>
+            {result.message && <p className="text-[12.5px] text-muted-foreground">{result.message}</p>}
           </div>
         )}
 
         {result?.status === "blocked" && (
           <>
-            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-destructive">
-                Blocked by the Policy Gate
-              </span>
-              <p className="mt-2 text-[13.5px] font-medium text-foreground">
+            <div className="space-y-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <PolicyVerdictBadge status="blocked" size="sm" />
+                <PaymentStatusBadge status="unavailable" label="Not charged" size="sm" />
+                {result.receiptId && <ReceiptVerificationBadge status="verified" size="sm" />}
+              </div>
+              <p className="text-[14px] font-semibold text-foreground">
                 {RULE_LABELS[result.verdict?.determiningRule ?? ""] ?? "Policy rule"}
               </p>
               {result.verdict?.reason && (
-                <p className="mt-1 text-[12.5px] leading-[1.5] text-muted-foreground">{result.verdict.reason}</p>
+                <p className="text-[12.5px] leading-[1.55] text-muted-foreground">{result.verdict.reason}</p>
               )}
-              <p className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">
-                Receipt {result.receiptId} · nothing was charged
-              </p>
+              {result.receiptId && (
+                <p className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">
+                  Receipt {result.receiptId} · nothing was charged
+                </p>
+              )}
             </div>
             {result.suggestions && result.suggestions.length > 0 && (
               <div className="rounded-xl border border-border bg-muted/30 p-4">
@@ -302,7 +323,7 @@ export function BuyWithAgentButton({
                     <li key={s.id}>
                       <Link
                         href={`/products/${s.slug}`}
-                        className="flex items-center justify-between gap-4 border-t border-border py-2.5 text-[13px] text-foreground transition-colors first:border-t-0 hover:text-brand max-sm:py-3"
+                        className="flex items-center justify-between gap-4 border-t border-border py-2.5 text-[13px] text-foreground transition-colors first:border-t-0 hover:text-foreground/70 max-sm:py-3"
                       >
                         <span className="truncate">{s.name}</span>
                         <span className="shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground">
@@ -348,20 +369,20 @@ export function BuyWithAgentButton({
 
         <DialogFooter className="sm:justify-between">
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground max-sm:text-center">
-            Test mode · no real money moves
+            No real money moves in test mode
           </p>
           {needsAuth ? (
             <Button
               size="sm"
               nativeButton={false}
               render={<Link href="/login" />}
-              className="h-11 rounded-full bg-brand text-brand-foreground hover:bg-brand/90 sm:h-7"
+              className="h-10 rounded-full bg-[#15151D] px-5 text-[#FAF5EA] hover:bg-[#1E1E29] dark:bg-[#FAF5EA] dark:text-[#15151D] sm:h-8"
             >
               Sign in
             </Button>
           ) : (
             phase === "done" && (
-              <Button variant="outline" size="sm" className="h-11 rounded-full sm:h-7" onClick={() => void run()}>
+              <Button variant="outline" size="sm" className="h-10 rounded-full sm:h-8" onClick={() => void run()}>
                 Run again
               </Button>
             )
