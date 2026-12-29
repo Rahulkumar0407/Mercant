@@ -1,13 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import styles from "@/components/auth/auth.module.css";
 
-function safeNextPath(raw: string | null | undefined): string {
+export type AuthAccountType = "buyer" | "merchant";
+
+const ACCOUNT_TYPES: { value: AuthAccountType; label: string; desc: string }[] = [
+  {
+    value: "buyer",
+    label: "I'm a shopper",
+    desc: "Discover products and shop within your own rules.",
+  },
+  {
+    value: "merchant",
+    label: "I run a business",
+    desc: "Sell smarter and manage orders and AI buyers.",
+  },
+];
+
+function safeNextPath(raw: string | null | undefined, fallback: string): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) {
-    return "/products";
+    return fallback;
   }
   return raw;
 }
@@ -39,13 +54,26 @@ export function GoogleSignInButton({
   nextPath,
   label = "Continue with Google",
   initialError = "",
+  showRoleSelector = false,
+  role,
+  onRoleChange,
 }: {
   nextPath?: string | null;
   label?: string;
   initialError?: string;
+  showRoleSelector?: boolean;
+  role?: AuthAccountType;
+  onRoleChange?: (next: AuthAccountType) => void;
 }) {
+  const [internalRole, setInternalRole] = useState<AuthAccountType>("buyer");
+  const activeRole = role ?? internalRole;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(initialError);
+
+  function selectRole(next: AuthAccountType) {
+    if (onRoleChange) onRoleChange(next);
+    else setInternalRole(next);
+  }
 
   async function handleGoogleSignIn() {
     if (loading) return;
@@ -54,12 +82,16 @@ export function GoogleSignInButton({
 
     try {
       const supabase = createClient();
-      const target = safeNextPath(nextPath);
+      const defaultDest = activeRole === "merchant" ? "/dashboard" : "/products";
+      const target = safeNextPath(nextPath, defaultDest);
       const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(target)}`;
 
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo },
+        options: {
+          redirectTo,
+          queryParams: { prompt: "select_account" },
+        },
       });
 
       if (oauthError) {
@@ -74,6 +106,40 @@ export function GoogleSignInButton({
 
   return (
     <div className={styles.formStack}>
+      {showRoleSelector && (
+        <div className={styles.field}>
+          <span className={styles.label} id="role-group-label">
+            How will you use Mercant?
+          </span>
+          <div className={styles.roleGrid} role="group" aria-labelledby="role-group-label">
+            {ACCOUNT_TYPES.map(({ value, label: roleLabel, desc }) => {
+              const selected = activeRole === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  data-role={value}
+                  onClick={() => selectRole(value)}
+                  aria-pressed={selected}
+                  className={`${styles.roleCard} ${selected ? styles.roleCardSelected : ""}`}
+                >
+                  <span className={styles.roleCardDot} aria-hidden="true">
+                    <Check size={12} strokeWidth={3} />
+                  </span>
+                  <span className={styles.roleTitle}>{roleLabel}</span>
+                  <span className={styles.roleDesc}>{desc}</span>
+                </button>
+              );
+            })}
+          </div>
+          {activeRole === "merchant" && (
+            <p className="mt-2 text-[12.5px] leading-snug text-[#15151D]/70">
+              New Google accounts start with buyer access; merchant owner permissions are provisioned by an admin.
+            </p>
+          )}
+        </div>
+      )}
+
       <button
         type="button"
         onClick={() => void handleGoogleSignIn()}
@@ -93,10 +159,6 @@ export function GoogleSignInButton({
           {error}
         </p>
       )}
-
-      <p className="text-center font-mono text-[11px] uppercase tracking-[0.1em] text-[#15151D]/60">
-        No passwords stored · Protected by Google OAuth
-      </p>
     </div>
   );
 }

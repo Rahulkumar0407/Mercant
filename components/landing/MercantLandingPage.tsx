@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useSession } from "@/lib/session";
 import {
   BrandSymbol,
   TimelineRibbonDesktop,
@@ -52,6 +53,10 @@ function BurgerIcon() {
 
 export function MercantLandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const session = useSession();
+  const isSignedIn = session.status === "signed-in";
+  const ctaHref = isSignedIn ? "/dashboard" : "/register?role=merchant";
+  const ctaLabel = isSignedIn ? "Dashboard" : "Get started";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [demoMode, setDemoMode] = useState<"business" | "shopper">("shopper");
   const [navScrolled, setNavScrolled] = useState(false);
@@ -320,14 +325,11 @@ export function MercantLandingPage() {
                     </Link>
                   ),
                 )}
-                <Link href="/login" className={styles.navLink}>
-                  Sign in
-                </Link>
               </div>
             </div>
           </div>
-          <Link href="/register?role=merchant" className={styles.quotePill}>
-            <span>Get started</span>
+          <Link href={ctaHref} className={styles.quotePill}>
+            <span>{ctaLabel}</span>
             <span className={styles.quoteIcon}>
               <ArrowRight />
             </span>
@@ -343,8 +345,8 @@ export function MercantLandingPage() {
             <span className={styles.brandName}>mercant</span>
           </a>
           <div className={styles.navMobileRight}>
-            <Link href="/register?role=merchant" className={styles.mobileQuote}>
-              Get started
+            <Link href={ctaHref} className={styles.mobileQuote}>
+              {ctaLabel}
             </Link>
             <button
               type="button"
@@ -380,13 +382,6 @@ export function MercantLandingPage() {
                 </Link>
               ),
             )}
-            <Link
-              href="/login"
-              className={styles.mobileDrawerLink}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Sign in
-            </Link>
           </div>
         )}
       </nav>
