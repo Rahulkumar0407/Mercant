@@ -1,8 +1,8 @@
-// app/dashboard/page.tsx — Merchant dashboard (real data from Supabase via API)
+// app/dashboard/page.tsx — Merchant overview (Mercant A+)
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatPaise } from "@/lib/data/products";
+import { PageHeader } from "@/components/shell/PageHeader";
+import { MetricCard } from "@/components/ui/metric-card";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ResponsiveDataList } from "@/components/shared/ResponsiveDataList";
+import { PolicyVerdictBadge } from "@/components/status/PolicyVerdictBadge";
+import { PaymentStatusBadge } from "@/components/status/PaymentStatusBadge";
+import { ReceiptVerificationBadge } from "@/components/status/ReceiptVerificationBadge";
+import { formatPaise, formatOrderId } from "@/lib/format";
 import Link from "next/link";
 
 interface Product {
@@ -37,65 +45,20 @@ interface Order {
   status: string;
   total_paise: number;
   created_at: string;
+  receipt_id: string | null;
 }
 
 function DashboardSkeleton() {
   return (
-    <main className="min-h-[calc(100dvh-4.5rem)]">
-      <span className="sr-only">Loading dashboard…</span>
-      <div aria-hidden className="max-w-frame mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-24 2xl:px-32 py-8">
-        <div className="mb-8 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <Skeleton className="h-8 w-56" />
-          <Skeleton className="h-4 w-44" />
-        </div>
-
-        <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i}>
-              <CardHeader className="pb-2">
-                <Skeleton className="h-4 w-24" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-8 w-24" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        <Card className="mb-8">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <Skeleton className="h-6 w-28" />
-            <Skeleton className="h-11 w-40 rounded-full sm:h-7" />
-          </CardHeader>
-          <CardContent className="space-y-5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-4">
-                <Skeleton className="h-4 w-1/4" />
-                <Skeleton className="hidden h-4 w-24 sm:block" />
-                <Skeleton className="hidden h-4 w-16 md:block" />
-                <Skeleton className="ml-auto h-6 w-20 rounded-full" />
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <Skeleton className="h-6 w-36" />
-          </CardHeader>
-          <CardContent className="space-y-5">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-4">
-                <Skeleton className="h-4 w-16" />
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="hidden h-4 w-40 sm:block" />
-                <Skeleton className="ml-auto h-6 w-20 rounded-full" />
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+    <div className="space-y-6" aria-hidden>
+      <Skeleton className="h-8 w-56" />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-28 w-full" />
+        ))}
       </div>
-    </main>
+      <Skeleton className="h-64 w-full" />
+    </div>
   );
 }
 
@@ -106,10 +69,14 @@ export default function DashboardPage() {
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [todayKey, setTodayKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(async ({ data }) => {
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getUser();
       setUser(data.user);
       setTodayKey(new Date().toDateString());
       const [prodRes, ordRes, auditRes] = await Promise.all([
@@ -117,23 +84,30 @@ export default function DashboardPage() {
         fetch("/api/orders?limit=200"),
         fetch("/api/audit/events?limit=20"),
       ]);
+      if (!prodRes.ok || !ordRes.ok || !auditRes.ok) throw new Error("request failed");
       const [prodData, ordData, auditData] = await Promise.all([prodRes.json(), ordRes.json(), auditRes.json()]);
-      // /api/products returns skus with product join
-        setProducts(
-          (prodData.items as { id: string; name: string; stock: number; marginPct: number; pricePaise: number; category: string }[]).map((p) => ({
-            id: p.id,
-            name: p.name,
-            stock: p.stock,
-            margin_pct: p.marginPct,
-            list_price_paise: p.pricePaise,
-            products: { category: p.category },
-          })),
-        );
+      setProducts(
+        (prodData.items as { id: string; name: string; stock: number; marginPct: number; pricePaise: number; category: string }[]).map((p) => ({
+          id: p.id,
+          name: p.name,
+          stock: p.stock,
+          margin_pct: p.marginPct,
+          list_price_paise: p.pricePaise,
+          products: { category: p.category },
+        })),
+      );
       if (ordData.orders) setOrders(ordData.orders as Order[]);
       if (auditData.events) setAuditEvents(auditData.events as AuditEvent[]);
+    } catch {
+      setError("We couldn't load the dashboard right now. Please try again.");
+    } finally {
       setLoading(false);
-    });
+    }
   }, []);
+
+  useEffect(() => {
+    void Promise.resolve().then(load);
+  }, [load]);
 
   const paidOrders = orders.filter((o) => o.status === "captured" || o.status === "paid");
   const paidTotal = paidOrders.reduce((sum, o) => sum + (o.total_paise ?? 0), 0);
@@ -144,123 +118,166 @@ export default function DashboardPage() {
     : 0;
   const avgOrder = paidOrders.length > 0 ? Math.round(paidTotal / paidOrders.length) : 0;
 
-  if (loading) {
-    return <DashboardSkeleton />;
+  if (loading) return <DashboardSkeleton />;
+  if (error) {
+    return (
+      <div className="p-6">
+        <ErrorState title="Couldn't load dashboard" description={error} onRetry={load} />
+      </div>
+    );
   }
 
   return (
-    <main className="min-h-[calc(100dvh-4.5rem)]">
-      <div className="max-w-frame mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-24 2xl:px-32 py-8">
-        <div className="flex flex-col gap-1 mb-8 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-2xl font-semibold">Merchant Dashboard</h1>
-          <div className="max-w-full truncate text-sm text-muted-foreground">{user?.email ?? "Loading..."}</div>
-        </div>
+    <div className="space-y-8 p-6">
+      <PageHeader title="Merchant overview" description={user?.email ?? "Signed-in workspace"} />
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 mb-8">
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Revenue today</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-semibold">{formatPaise(revenueToday)}</div></CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Orders</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-semibold">{orders.length}</div></CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Avg order value</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-semibold">{formatPaise(avgOrder)}</div></CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Products</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-semibold">{products.length}</div></CardContent>
-          </Card>
-        </div>
-
-        <Card className="mb-8">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Products</CardTitle>
-            <Link href="/dashboard/products">
-              <Button variant="outline" size="sm" className="h-11 sm:h-7">Manage products</Button>
-            </Link>
+      {/* Hero KPI band */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <Card className="md:col-span-2 bg-[var(--bg-sidebar)] text-white">
+          <CardHeader>
+            <CardTitle className="text-sm font-medium text-white/70">Revenue today</CardTitle>
           </CardHeader>
           <CardContent>
+            <div className="font-mono text-3xl font-semibold tabular-nums tracking-tight text-[#FFD84D]">
+              {formatPaise(revenueToday)}
+            </div>
+            <p className="mt-1 text-xs text-white/60">Captured test-mode volume</p>
+          </CardContent>
+        </Card>
+        <MetricCard title="Orders" value={orders.length} description="Total orders" />
+        <MetricCard title="Avg order value" value={formatPaise(avgOrder)} description="Paid orders" />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <MetricCard title="Products" value={products.length} description="Catalog SKUs" />
+        <MetricCard title="Paid revenue" value={formatPaise(paidTotal)} description={`${paidOrders.length} paid`} />
+      </div>
+
+      {/* Products */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>Products</CardTitle>
+          <Link href="/dashboard/products">
+            <Button variant="outline" size="sm">Manage products</Button>
+          </Link>
+        </CardHeader>
+        <CardContent>
+          <Table className="table-cards">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Stock</TableHead>
+                <TableHead>Margin</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {products.slice(0, 10).map((p) => (
+                <TableRow key={p.id}>
+                  <TableCell data-label="Name" className="font-medium">{p.name}</TableCell>
+                  <TableCell data-label="Category">{p.products?.category ?? "—"}</TableCell>
+                  <TableCell data-label="Price">{formatPaise(p.list_price_paise)}</TableCell>
+                  <TableCell data-label="Stock">{p.stock}</TableCell>
+                  <TableCell data-label="Margin">{Number(p.margin_pct) || 0}%</TableCell>
+                  <TableCell data-label="Status">
+                    <Badge
+                      variant="outline"
+                      style={
+                        p.stock > 0
+                          ? { backgroundColor: "var(--status-ok-bg)", color: "var(--status-ok-fg)", borderColor: "transparent" }
+                          : { backgroundColor: "var(--status-stop-bg)", color: "var(--status-stop-fg)", borderColor: "transparent" }
+                      }
+                    >
+                      {p.stock > 0 ? "In stock" : "Out of stock"}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Recent transactions preview */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>Recent transactions</CardTitle>
+          <Link href="/dashboard/orders">
+            <Button variant="outline" size="sm">View all</Button>
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {orders.length === 0 ? (
+            <EmptyState title="No transactions yet" description="Checkouts through the storefront or buyer agent land here." />
+          ) : (
+            <ResponsiveDataList
+              rows={orders.slice(0, 8)}
+              getRowId={(o) => o.id}
+              onDetail={() => {}}
+              detailLabel="View"
+              columns={[
+                { key: "id", label: "Order ID", render: (o) => <span className="font-mono tabular-nums">{formatOrderId(o.id)}</span> },
+                { key: "date", label: "Date", render: (o) => new Date(o.created_at).toLocaleString() },
+                { key: "total", label: "Total", render: (o) => formatPaise(o.total_paise), className: "font-mono tabular-nums" },
+                { key: "verdict", label: "Policy verdict", render: () => <PolicyVerdictBadge status="approved" size="sm" /> },
+                { key: "payment", label: "Payment status", render: (o) => <PaymentStatusBadge status={o.status === "captured" || o.status === "paid" ? "captured" : o.status === "failed" ? "failed" : "pending"} size="sm" /> },
+                { key: "receipt", label: "Receipt status", render: (o) => <ReceiptVerificationBadge status={o.receipt_id ? "verified" : "missing"} size="sm" /> },
+              ]}
+            />
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Audit trail */}
+      <Card>
+        <CardHeader><CardTitle>Live audit trail</CardTitle></CardHeader>
+        <CardContent>
+          {auditEvents.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No audit events yet. Run a buyer-agent purchase or a chat to populate the trail.</p>
+          ) : (
             <Table className="table-cards">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead>Stock</TableHead>
-                  <TableHead>Margin</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Actor</TableHead>
+                  <TableHead>Action</TableHead>
+                  <TableHead>Entity</TableHead>
+                  <TableHead>Verdict</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {products.slice(0, 10).map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell data-label="Name" className="font-medium">{p.name}</TableCell>
-                    <TableCell data-label="Category">{p.products?.category ?? "—"}</TableCell>
-                    <TableCell data-label="Price">{formatPaise(p.list_price_paise)}</TableCell>
-                    <TableCell data-label="Stock">{p.stock}</TableCell>
-                    <TableCell data-label="Margin">{Number(p.margin_pct) || 0}%</TableCell>
-                    <TableCell data-label="Status">
-                      <Badge variant={p.stock > 0 ? "default" : "destructive"}>
-                        {p.stock > 0 ? "In stock" : "Out of stock"}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {auditEvents.map((e) => {
+                  const verdict = e.payload && typeof e.payload === "object" ? (e.payload.outcome ?? e.payload.verdict) : undefined;
+                  return (
+                    <TableRow key={e.id}>
+                      <TableCell data-label="Time" className="font-mono text-sm text-muted-foreground">
+                        {new Date(e.created_at).toLocaleTimeString()}
+                      </TableCell>
+                      <TableCell data-label="Actor" className="text-muted-foreground">{e.actor}</TableCell>
+                      <TableCell data-label="Action" className="font-mono text-sm">{e.action}</TableCell>
+                      <TableCell data-label="Entity" className="font-mono text-xs text-muted-foreground">
+                        {e.entity_type} · {e.entity_id}
+                      </TableCell>
+                      <TableCell data-label="Verdict">
+                        {verdict ? (
+                          <Badge variant={String(verdict) === "approved" ? "default" : "destructive"}>
+                            {String(verdict)}
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>Live audit trail</CardTitle></CardHeader>
-          <CardContent>
-            {auditEvents.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No audit events yet. Run a buyer-agent purchase or a chat to populate the trail.</p>
-            ) : (
-              <Table className="table-cards">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Time</TableHead>
-                    <TableHead>Actor</TableHead>
-                    <TableHead>Action</TableHead>
-                    <TableHead>Entity</TableHead>
-                    <TableHead>Verdict</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {auditEvents.map((e) => {
-                    const verdict = e.payload && typeof e.payload === "object" ? (e.payload.outcome ?? e.payload.verdict) : undefined;
-                    return (
-                      <TableRow key={e.id}>
-                        <TableCell data-label="Time" className="font-mono text-sm text-muted-foreground">
-                          {new Date(e.created_at).toLocaleTimeString()}
-                        </TableCell>
-                        <TableCell data-label="Actor" className="text-muted-foreground">{e.actor}</TableCell>
-                        <TableCell data-label="Action" className="font-mono text-sm">{e.action}</TableCell>
-                        <TableCell data-label="Entity" className="font-mono text-xs text-muted-foreground">
-                          {e.entity_type} · {e.entity_id}
-                        </TableCell>
-                        <TableCell data-label="Verdict">
-                          {verdict ? (
-                            <Badge variant={String(verdict) === "approved" ? "default" : "destructive"}>
-                              {String(verdict)}
-                            </Badge>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
+

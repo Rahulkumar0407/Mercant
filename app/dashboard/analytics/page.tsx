@@ -9,7 +9,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatPaise } from "@/lib/data/products";
+import { formatPaise } from "@/lib/format";
+import { PageHeader } from "@/components/shell/PageHeader";
+import { MetricCard } from "@/components/ui/metric-card";
+import { ErrorState } from "@/components/ui/error-state";
 import { BarChart } from "@/components/charts/bar-chart";
 import { Bar } from "@/components/charts/bar";
 import { BarXAxis } from "@/components/charts/bar-x-axis";
@@ -18,6 +21,7 @@ import { XAxis } from "@/components/charts/x-axis";
 import { ChartTooltip } from "@/components/charts/tooltip";
 import { AreaChart } from "@/components/charts/area-chart";
 import { Area } from "@/components/charts/area";
+import { YAxisCurrency } from "@/components/charts/y-axis-currency";
 
 interface OrderItem { sku: string; name: string; category: string; qty: number; unitPaise: number }
 interface Order { id: string; status: string; total_paise: number; items: OrderItem[] | null; created_at: string }
@@ -27,6 +31,7 @@ export default function AnalyticsPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [skus, setSkus] = useState<Sku[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [insight, setInsight] = useState("");
 
@@ -49,7 +54,7 @@ export default function AnalyticsPage() {
           })),
         );
       } catch {
-        // keep empty
+        if (!cancelled) setError("We couldn't load analytics right now. Please try again.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -162,38 +167,35 @@ export default function AnalyticsPage() {
     );
   }
 
+  if (error) {
+    return (
+      <div className="p-6">
+        <ErrorState title="Couldn't load analytics" description={error} onRetry={() => window.location.reload()} />
+      </div>
+    );
+  }
+
   return (
     <main className="min-h-[calc(100dvh-4.5rem)]">
       <div className="max-w-frame mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-24 2xl:px-32 py-8">
-        <h1 className="text-2xl font-semibold mb-6">Analytics</h1>
+        <PageHeader title="Analytics" description="Revenue, margin, and agent performance" />
 
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4 mb-8">
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Revenue</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-semibold">{formatPaise(totalRevenue)}</div></CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Paid orders</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-semibold">{orderCount}</div></CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Avg order value</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-semibold">{formatPaise(avgOrder)}</div></CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">SKUs</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-semibold">{skus.length}</div></CardContent>
-          </Card>
+          <MetricCard title="Revenue" value={formatPaise(totalRevenue)} description="Paid orders" />
+          <MetricCard title="Paid orders" value={orderCount} description="Captured" />
+          <MetricCard title="Avg order value" value={formatPaise(avgOrder)} description="Per paid order" />
+          <MetricCard title="SKUs" value={skus.length} description="Catalog" />
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 mb-8">
           <Card>
             <CardHeader><CardTitle>Revenue by category</CardTitle></CardHeader>
             <CardContent>
-              <BarChart data={revenueByCategory} xDataKey="name" aspectRatio="2 / 1">
+              <BarChart data={revenueByCategory} xDataKey="name" aspectRatio="2 / 1" margin={{ left: 64, right: 16, top: 16, bottom: 32 }}>
                 <Grid />
+                <YAxisCurrency />
                 <BarXAxis />
-                <Bar dataKey="revenue" fill="var(--brand)" />
+                <Bar dataKey="revenue" fill="#79A0FC" />
                 <ChartTooltip />
               </BarChart>
             </CardContent>
@@ -205,10 +207,11 @@ export default function AnalyticsPage() {
               {revenueByMonth.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No paid orders yet.</p>
               ) : (
-                <AreaChart data={revenueByMonth} xDataKey="name" aspectRatio="2 / 1">
+                <AreaChart data={revenueByMonth} xDataKey="name" aspectRatio="2 / 1" margin={{ left: 64, right: 16, top: 16, bottom: 32 }}>
                   <Grid />
+                  <YAxisCurrency />
                   <XAxis />
-                  <Area dataKey="revenue" fill="var(--brand)" />
+                  <Area dataKey="revenue" fill="#79A0FC" />
                 </AreaChart>
               )}
             </CardContent>

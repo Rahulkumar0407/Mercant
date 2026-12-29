@@ -20,6 +20,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatPaise, formatOrderId } from "@/lib/format";
+import { PageHeader } from "@/components/shell/PageHeader";
+import { ErrorState } from "@/components/ui/error-state";
 import { ResponsiveDataList } from "@/components/shared/ResponsiveDataList";
 import { PolicyVerdictBadge } from "@/components/status/PolicyVerdictBadge";
 import { PaymentStatusBadge } from "@/components/status/PaymentStatusBadge";
@@ -51,22 +53,35 @@ export default function MerchantOrdersPage() {
   const [user, setUser] = useState<User | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Order | null>(null);
 
   const load = useCallback(async () => {
-    const supabase = createClient();
-    const { data } = await supabase
-      .from("orders")
-      .select("id, created_at, status, total_paise, receipt_id, mandate_id, items")
-      .order("created_at", { ascending: false })
-      .limit(100);
-    if (data) setOrders(data as unknown as Order[]);
-    setLoading(false);
+    setLoading(true);
+    setError(null);
+    try {
+      const supabase = createClient();
+      const { data, error: err } = await supabase
+        .from("orders")
+        .select("id, created_at, status, total_paise, receipt_id, mandate_id, items")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (err) throw err;
+      if (data) setOrders(data as unknown as Order[]);
+    } catch {
+      setError("We couldn't load orders right now. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    const supabase = createClient();
-    void supabase.auth.getUser().then(({ data }) => setUser(data.user));
+    try {
+      const supabase = createClient();
+      void supabase.auth.getUser().then(({ data }) => setUser(data.user)).catch(() => {});
+    } catch {
+      /* no env */
+    }
     void Promise.resolve().then(load);
   }, [load]);
 
@@ -77,23 +92,19 @@ export default function MerchantOrdersPage() {
   return (
     <main className="min-h-[calc(100dvh-4.5rem)]">
       <div className="max-w-frame mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-24 2xl:px-32 py-8">
-        <div className="mb-6">
-          <h1 className="text-2xl font-semibold">Orders</h1>
-          {loading ? (
-            <Skeleton className="mt-1 h-4 w-56" />
-          ) : (
-            <p className="mt-1 text-sm text-muted-foreground">
-              {orders.length} total · {formatPaise(capturedRevenue)} captured (test mode)
-            </p>
-          )}
-        </div>
+        <PageHeader
+          title="Orders & trust ledger"
+          description={loading ? "Loading…" : `${orders.length} total · ${formatPaise(capturedRevenue)} captured (test mode)`}
+        />
 
-        {!loading && !user && (
+        {!loading && !user ? (
           <div className="mb-6 rounded-lg border border-border/60 bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-            Sign in with an owner or admin account to see order activity.
+            Sign in with an owner or admin account to see order activity.{" "}
+            <a href="/login" className="font-medium text-foreground underline">Sign in</a>
           </div>
-        )}
-
+        ) : error ? (
+          <ErrorState title="Couldn't load orders" description={error} onRetry={load} />
+        ) : (
         <Card>
           <CardContent className="p-0 max-sm:p-4">
             {loading ? (
@@ -132,6 +143,7 @@ export default function MerchantOrdersPage() {
             )}
           </CardContent>
         </Card>
+        )}
       </div>
 
       <Dialog

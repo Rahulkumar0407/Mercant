@@ -120,8 +120,13 @@ export function AppTopbar({
           </nav>
         )}
 
-        {(title || crumbs.length <= 1) && (
-          <h1 className="truncate text-base font-semibold text-ink md:text-lg">
+        {(title || crumbs.length >= 1) && (
+          <h1
+            className={cn(
+              "truncate text-base font-semibold text-ink md:text-lg",
+              crumbs.length > 1 && "md:hidden",
+            )}
+          >
             {title ?? (crumbs.length ? crumbs[crumbs.length - 1].label : "Mercant")}
           </h1>
         )}
