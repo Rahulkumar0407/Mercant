@@ -36,10 +36,32 @@ const inter = Inter({
   display: "swap",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mercant.tech";
+
 export const metadata: Metadata = {
-  title: "Mercant — AI makes the sale. You set the limits.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Mercant",
+    template: "%s · Mercant",
+  },
   description:
-    "See AI agents sell and buy within spending limits and pricing rules you control. Explore the Mercant test-mode demo; no real money moves.",
+    "AI makes the sale. You set the limits. Businesses sell smarter and AI buyers check out inside a 7-rule Policy Gate with signed receipts and a hash-chained audit trail.",
+  openGraph: {
+    title: "Mercant — AI makes the sale. You set the limits.",
+    description:
+      "Merchants sell smarter and AI buyers check out inside a 7-rule Policy Gate with signed receipts and a hash-chained audit trail.",
+    url: "/",
+    siteName: "Mercant",
+    type: "website",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Mercant — AI makes the sale. You set the limits." }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mercant — AI makes the sale. You set the limits.",
+    description:
+      "Merchants sell smarter and AI buyers check out inside a 7-rule Policy Gate with signed receipts and a hash-chained audit trail.",
+    images: ["/twitter-image"],
+  },
 };
 
 export const viewport = {
