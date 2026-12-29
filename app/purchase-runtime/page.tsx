@@ -234,13 +234,16 @@ export default function PurchaseRuntimePage() {
               </span>
             </CardHeader>
             <CardContent>
-              <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+              <ol className="flex flex-wrap gap-2.5">
                 {AUDIT.map((e, i) => (
-                  <li key={e} className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-3">
-                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                  <li
+                    key={e}
+                    className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-border bg-muted/30 px-3.5 py-2"
+                  >
+                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="break-all font-mono text-[11px] text-foreground">{e}</span>
+                    <span className="whitespace-nowrap font-mono text-[11.5px] text-foreground">{e}</span>
                   </li>
                 ))}
               </ol>

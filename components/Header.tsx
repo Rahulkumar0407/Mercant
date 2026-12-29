@@ -244,9 +244,10 @@ export function Header() {
           <Button
             nativeButton={false}
             render={<Link href="/agent-activity" />}
-            className="hidden h-11 rounded-full bg-brand px-4 text-[14px] text-brand-foreground hover:bg-brand/90 sm:inline-flex"
+            className="group hidden h-10 rounded-full bg-[#15151D] px-4 text-[13.5px] font-medium text-[#FAF5EA] transition-colors hover:bg-[#1E1E29] hover:text-[#FFD84D] dark:bg-[#FAF5EA] dark:text-[#15151D] dark:hover:bg-[#FFD84D] sm:inline-flex"
           >
             Try the demo
+            <ArrowRight className="size-3.5 text-[#FFD84D] transition-transform duration-150 group-hover:translate-x-0.5 dark:text-[#15151D]" aria-hidden="true" />
           </Button>
           <Button
             variant="outline"
@@ -296,10 +297,10 @@ export function Header() {
                 <Button
                   nativeButton={false}
                   render={<Link href="/agent-activity" onClick={closeMobile} />}
-                  className="h-11 w-full rounded-full bg-brand text-[14px] text-brand-foreground hover:bg-brand/90"
+                  className="group h-11 w-full rounded-full bg-[#15151D] text-[14px] font-medium text-[#FAF5EA] transition-colors hover:bg-[#1E1E29] hover:text-[#FFD84D] dark:bg-[#FAF5EA] dark:text-[#15151D] dark:hover:bg-[#FFD84D]"
                 >
                   Try the demo
-                  <ArrowRight className="size-4" />
+                  <ArrowRight className="size-4 text-[#FFD84D] transition-transform duration-150 group-hover:translate-x-0.5 dark:text-[#15151D]" aria-hidden="true" />
                 </Button>
               </div>
 

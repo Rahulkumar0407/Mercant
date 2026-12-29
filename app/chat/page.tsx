@@ -203,7 +203,7 @@ export default function ChatPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
-            placeholder="Ask for a pour-over kit under ₹3,000…"
+            placeholder="Ask for a pour-over kit…"
             aria-label="Message the Merchant Agent"
             enterKeyHint="send"
             className="h-11 flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0"
