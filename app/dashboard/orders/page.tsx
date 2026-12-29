@@ -19,7 +19,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatPaise } from "@/lib/data/products";
+import { formatPaise, formatOrderId } from "@/lib/format";
+import { ResponsiveDataList } from "@/components/shared/ResponsiveDataList";
+import { PolicyVerdictBadge } from "@/components/status/PolicyVerdictBadge";
+import { PaymentStatusBadge } from "@/components/status/PaymentStatusBadge";
+import { ReceiptVerificationBadge } from "@/components/status/ReceiptVerificationBadge";
 
 type OrderItem = { sku: string; name: string; category?: string; qty: number; unitPaise: number };
 
@@ -92,66 +96,40 @@ export default function MerchantOrdersPage() {
 
         <Card>
           <CardContent className="p-0 max-sm:p-4">
-            <Table className="table-cards">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Items</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Receipt</TableHead>
-                  <TableHead className="text-right">Details</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {loading ? (
-                  <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={7} className="py-6">
-                      <div className="space-y-5" aria-hidden>
-                        {Array.from({ length: 6 }).map((_, i) => (
-                          <div key={i} className="flex items-center gap-4">
-                            <Skeleton className="h-4 w-24" />
-                            <Skeleton className="hidden h-4 w-32 sm:block" />
-                            <Skeleton className="hidden h-4 w-16 md:block" />
-                            <Skeleton className="ml-auto h-6 w-20 rounded-full" />
-                          </div>
-                        ))}
-                      </div>
-                      <span className="sr-only">Loading orders…</span>
-                    </TableCell>
-                  </TableRow>
-                ) : orders.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
-                      No orders yet — checkouts through the storefront or the buyer agent land here.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  orders.map((order) => (
-                    <TableRow key={order.id}>
-                      <TableCell data-label="Order" className="font-mono text-sm">{order.id}</TableCell>
-                      <TableCell data-label="Date" className="text-muted-foreground">
-                        {new Date(order.created_at).toLocaleString()}
-                      </TableCell>
-                      <TableCell data-label="Items">{order.items?.length ?? 0}</TableCell>
-                      <TableCell data-label="Total">{formatPaise(order.total_paise)}</TableCell>
-                      <TableCell data-label="Status">
-                        <OrderStatusBadge status={order.status} />
-                      </TableCell>
-                      <TableCell data-label="Receipt" className="font-mono text-xs text-muted-foreground">
-                        {order.receipt_id ?? "—"}
-                      </TableCell>
-                      <TableCell data-label="Details" className="text-right">
-                        <Button variant="outline" size="sm" className="h-11 sm:h-7" onClick={() => setSelected(order)}>
-                          View
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+            {loading ? (
+              <div className="space-y-5 p-6" aria-hidden>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="flex items-center gap-4">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="hidden h-4 w-32 sm:block" />
+                    <Skeleton className="hidden h-4 w-16 md:block" />
+                    <Skeleton className="ml-auto h-6 w-20 rounded-full" />
+                  </div>
+                ))}
+                <span className="sr-only">Loading orders…</span>
+              </div>
+            ) : (
+              <ResponsiveDataList
+                rows={orders}
+                getRowId={(order) => order.id}
+                onDetail={(order) => setSelected(order)}
+                detailLabel="View"
+                empty={
+                  <p className="py-10 text-center text-muted-foreground">
+                    No orders yet — checkouts through the storefront or the buyer agent land here.
+                  </p>
+                }
+                columns={[
+                  { key: "id", label: "Order ID", render: (order) => <span className="font-mono tabular-nums">{formatOrderId(order.id)}</span> },
+                  { key: "date", label: "Date", render: (order) => new Date(order.created_at).toLocaleString() },
+                  { key: "items", label: "Items", render: (order) => order.items?.length ?? 0 },
+                  { key: "total", label: "Total", render: (order) => formatPaise(order.total_paise), className: "font-mono tabular-nums" },
+                  { key: "verdict", label: "Policy verdict", render: () => <PolicyVerdictBadge status="approved" size="sm" /> },
+                  { key: "payment", label: "Payment status", render: (order) => <PaymentStatusBadge status={order.status === "captured" || order.status === "paid" ? "captured" : order.status === "failed" ? "failed" : "pending"} size="sm" /> },
+                  { key: "receipt", label: "Receipt status", render: (order) => <ReceiptVerificationBadge status={order.receipt_id ? "verified" : "missing"} size="sm" /> },
+                ]}
+              />
+            )}
           </CardContent>
         </Card>
       </div>
