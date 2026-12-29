@@ -8,7 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/ui/error-state";
+import { PageHeader } from "@/components/shell/PageHeader";
 import { formatPaise } from "@/lib/data/products";
+import { MetricCard } from "@/components/ui/metric-card";
 
 type Refund = {
   id: string;
@@ -105,7 +108,18 @@ export default function RefundsPage() {
   return (
     <main className="min-h-[calc(100dvh-4.5rem)]">
       <div className="max-w-frame mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-24 2xl:px-32 py-8">
-        <h1 className="text-2xl font-semibold mb-6">Refunds & disputes</h1>
+        <PageHeader title="Refunds & disputes" description="Razorpay test-mode refund ledger" />
+
+        <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+          <MetricCard title="Total refunds" value={refunds.length} />
+          <MetricCard title="Refunded volume" value={formatPaise(refunds.reduce((s, r) => s + (r.payload.amountPaise ?? 0), 0))} />
+          <MetricCard title="Full refunds" value={refunds.filter((r) => r.payload.isFull).length} />
+          <MetricCard title="Partial refunds" value={refunds.filter((r) => !r.payload.isFull).length} />
+        </div>
+
+        {error && !loading ? (
+          <ErrorState title="Couldn't load refunds" description={error} onRetry={load} />
+        ) : null}
 
         <Card className="mb-8">
           <CardHeader><CardTitle>Issue a refund</CardTitle></CardHeader>
@@ -133,7 +147,18 @@ export default function RefundsPage() {
                 </Button>
               </div>
             </form>
-            {error && <p className="mt-4 text-[13px] text-destructive">{error}</p>}
+            {error && (
+              <div className="mt-4">
+                {/unauthor|sign in/i.test(error) ? (
+                  <div className="rounded-lg border border-border/60 bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+                    Sign in with an admin account to manage refunds.{" "}
+                    <a href="/login" className="font-medium text-foreground underline">Sign in</a>
+                  </div>
+                ) : (
+                  <ErrorState title="Couldn't load refunds" description={error} onRetry={load} />
+                )}
+              </div>
+            )}
             {result && <p className="mt-4 text-[13px] text-positive">{result}</p>}
             <p className="mt-4 text-[12px] text-muted-foreground">
               Refunds above 50% of the original amount require admin approval. Refunds are gate-checked and recorded as a linked audit pair (refund.created → original receipt).
@@ -168,7 +193,14 @@ export default function RefundsPage() {
                   <div key={r.id} className="rounded-xl border border-border bg-card p-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-[13px]">{r.payload.refundId}</span>
-                      <Badge variant={r.payload.isFull ? "destructive" : "secondary"}>
+                      <Badge
+                        variant="outline"
+                        style={
+                          r.payload.isFull
+                            ? { backgroundColor: "var(--status-stop-bg)", color: "var(--status-stop-fg)", borderColor: "transparent" }
+                            : { backgroundColor: "var(--status-ok-bg)", color: "var(--status-ok-fg)", borderColor: "transparent" }
+                        }
+                      >
                         {r.payload.isFull ? "full refund" : "partial refund"}
                       </Badge>
                     </div>

@@ -24,6 +24,9 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatPaise } from "@/lib/data/products";
+import { PageHeader } from "@/components/shell/PageHeader";
+import { MetricCard } from "@/components/ui/metric-card";
+import { ErrorState } from "@/components/ui/error-state";
 
 type CatalogItem = {
   id: string;
@@ -58,9 +61,23 @@ type DialogState =
   | null;
 
 function StockBadge({ stock }: { stock: number }) {
-  if (stock === 0) return <Badge variant="destructive">Out of stock</Badge>;
-  if (stock <= 5) return <Badge variant="outline">Low stock</Badge>;
-  return <Badge>In stock</Badge>;
+  if (stock === 0)
+    return (
+      <Badge variant="outline" style={{ backgroundColor: "var(--status-stop-bg)", color: "var(--status-stop-fg)", borderColor: "transparent" }}>
+        Out of stock
+      </Badge>
+    );
+  if (stock <= 5)
+    return (
+      <Badge variant="outline" style={{ backgroundColor: "var(--status-pending-bg)", color: "var(--status-pending-fg)", borderColor: "transparent" }}>
+        Low stock
+      </Badge>
+    );
+  return (
+    <Badge variant="outline" style={{ backgroundColor: "var(--status-ok-bg)", color: "var(--status-ok-fg)", borderColor: "transparent" }}>
+      In stock
+    </Badge>
+  );
 }
 
 export default function MerchantProductsPage() {
@@ -246,17 +263,20 @@ export default function MerchantProductsPage() {
   return (
     <main className="min-h-[calc(100dvh-4.5rem)]">
       <div className="max-w-frame mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-24 2xl:px-32 py-8">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold">Product Management</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {loading ? "Loading catalog…" : `${items.length} products${outOfStock > 0 ? ` · ${outOfStock} out of stock` : ""}`}
-            </p>
+        <PageHeader
+          title="Catalog & margin management"
+          description={loading ? "Loading catalog…" : `${items.length} products${outOfStock > 0 ? ` · ${outOfStock} out of stock` : ""}`}
+          actions={<Button className="h-11 sm:h-8" onClick={openCreate}>Add product</Button>}
+        />
+
+        {!loading && (
+          <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+            <MetricCard title="Total SKUs" value={items.length} />
+            <MetricCard title="In stock" value={items.filter((i) => i.stock > 0).length} />
+            <MetricCard title="Low / out of stock" value={items.filter((i) => i.stock <= 5).length} />
+            <MetricCard title="Avg margin" value={`${items.length ? Math.round(items.reduce((s, i) => s + (i.marginPct || 0), 0) / items.length) : 0}%`} />
           </div>
-          <Button className="h-11 sm:h-8" onClick={openCreate}>
-            Add product
-          </Button>
-        </div>
+        )}
 
         {canManage === false && (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/40 px-4 py-3 text-sm">
@@ -271,6 +291,10 @@ export default function MerchantProductsPage() {
           </div>
         )}
 
+        {loadError && !loading ? (
+          <ErrorState title="Couldn't load catalog" description="We couldn't load products right now. Please try again." onRetry={load} />
+        ) : (
+        <>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative sm:max-w-xs sm:flex-1">
             <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -397,6 +421,8 @@ export default function MerchantProductsPage() {
             </Table>
           </CardContent>
         </Card>
+        </>
+        )}
       </div>
 
       <Dialog
