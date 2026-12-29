@@ -56,9 +56,11 @@ export function MercantLandingPage() {
   const [demoMode, setDemoMode] = useState<"business" | "shopper">("shopper");
   const [navScrolled, setNavScrolled] = useState(false);
 
-  /* Phase 3.3 — Deep multi-layer scroll choreography.
-     Every animation uses compositor transforms or SVG stroke-dashoffset
-     with opacity: 1 as the permanent baseline (zero hidden-content traps). */
+  /* MindMarket-grade continuous scroll choreography.
+     - Initialized immediately via gsap.matchMedia() + gsap.context() (no idle pop).
+     - Weighted ScrollTrigger scrubbing (scrub: 0.95–1.15) for fluid forward/reverse motion.
+     - GPU-composited properties only (transform, clip-path, stroke-dashoffset).
+     - opacity: 1 baseline guaranteed so content is never trapped invisible. */
   useEffect(() => {
     const onScroll = () => setNavScrolled(window.scrollY > 72);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -73,8 +75,7 @@ export function MercantLandingPage() {
 
     let cancelled = false;
     let revertFn: (() => void) | null = null;
-    let idleId: number | null = null;
-    let timeoutId: number | null = null;
+    const onLoadRefresh: Array<() => void> = [];
 
     const initGsap = async () => {
       if (cancelled || !rootRef.current) return;
@@ -85,30 +86,19 @@ export function MercantLandingPage() {
       if (cancelled || !rootRef.current) return;
 
       gsap.registerPlugin(ScrollTrigger);
-      const ctx = gsap.context(() => {
-        /* 1. Non-blocking Hero Entrance (transform only, always opacity: 1) */
+      const mm = gsap.matchMedia(rootRef.current);
+
+      /* Shared ribbon draw + hero entrance across all viewports */
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(".hero-enter-item", {
-          y: 18,
-          duration: 0.68,
-          stagger: 0.06,
+          y: 22,
+          duration: 0.72,
+          stagger: 0.07,
           ease: "power3.out",
           clearProps: "transform",
         });
 
-        /* 2. Sticky Hero Scrubbed Depth Split */
-        const heroTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: "#top",
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.6,
-          },
-        });
-        heroTl
-          .to("[data-layer='hero-headline']", { y: -48, ease: "none" }, 0)
-          .to("[data-layer='hero-scene']", { y: -28, scale: 1.045, transformOrigin: "50% 100%", ease: "none" }, 0);
-
-        /* 3. Live SVG Organic Ribbon Path Draw */
+        /* Live SVG Organic Ribbon Path Draw */
         gsap.utils.toArray<SVGPathElement>("[data-ribbon-draw]").forEach((pathEl) => {
           const len = pathEl.getTotalLength();
           gsap.set(pathEl, { strokeDasharray: len, strokeDashoffset: len });
@@ -117,92 +107,188 @@ export function MercantLandingPage() {
             ease: "none",
             scrollTrigger: {
               trigger: "#timeline-sheet",
-              start: "top 70%",
-              end: "bottom 75%",
-              scrub: 0.5,
+              start: "top 78%",
+              end: "bottom 72%",
+              scrub: 1.05,
             },
           });
         });
 
-        /* 4. Gate D — Object-level reversible narrative choreography */
+        /* Intro gentle buoyant settle */
         gsap.fromTo(
           "[data-scene='intro']",
-          { y: 24, rotate: -1.4 },
-          { y: -16, rotate: 1, ease: "none", scrollTrigger: { trigger: "#intro", start: "top 92%", end: "bottom 12%", scrub: 0.55 } },
+          { y: 26, rotate: -1.6 },
+          {
+            y: -18,
+            rotate: 1.2,
+            ease: "none",
+            scrollTrigger: { trigger: "#intro", start: "top 92%", end: "bottom 10%", scrub: 1.0 },
+          },
         );
 
+        /* Closing reunion crescendo */
+        gsap.fromTo(
+          "[data-closing-scene]",
+          { y: 30, scale: 0.96 },
+          {
+            y: -12,
+            scale: 1.03,
+            ease: "none",
+            scrollTrigger: { trigger: "footer", start: "top 92%", end: "bottom bottom", scrub: 1.0 },
+          },
+        );
+      });
+
+      /* Desktop (≥1024px): full cinematic multi-depth layer choreography */
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+        const heroTl = gsap.timeline({
+          scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: 1.0 },
+        });
+        heroTl
+          .to("[data-layer='hero-headline']", { y: -58, scale: 0.985, ease: "none" }, 0)
+          .to("[data-layer='hero-scene']", { y: -32, scale: 1.055, transformOrigin: "50% 100%", ease: "none" }, 0);
+
+        /* Ch.01 — Arcing paper airplane glide along flowing ribbon */
         const ch1Tl = gsap.timeline({
-          scrollTrigger: { trigger: "#chapter-one", start: "top 90%", end: "bottom 18%", scrub: 0.55 },
+          scrollTrigger: { trigger: "#chapter-one", start: "top 92%", end: "bottom 14%", scrub: 1.05 },
         });
         ch1Tl
-          .fromTo("[data-obj='ch1-shopper']", { y: 12 }, { y: -6, ease: "none" }, 0)
-          .fromTo("[data-obj='ch1-ribbon']", { x: -16, scale: 0.96, transformOrigin: "20% 60%" }, { x: 14, scale: 1.03, ease: "none" }, 0)
-          .fromTo("[data-obj='ch1-airplane']", { x: -92, y: 42, rotate: -11, transformOrigin: "50% 50%" }, { x: 58, y: -28, rotate: 5, ease: "none" }, 0);
+          .fromTo("[data-obj='ch1-shopper']", { y: 18 }, { y: -10, ease: "none" }, 0)
+          .fromTo("[data-obj='ch1-ribbon']", { x: -24, scale: 0.94, transformOrigin: "20% 60%" }, { x: 22, scale: 1.04, ease: "none" }, 0)
+          .fromTo(
+            "[data-obj='ch1-airplane']",
+            { x: -108, y: 46, rotate: -14, transformOrigin: "50% 50%" },
+            {
+              keyframes: [
+                { x: -18, y: -10, rotate: -2, ease: "none" },
+                { x: 74, y: -36, rotate: 8, ease: "none" },
+              ],
+            },
+            0,
+          );
 
+        /* Ch.02 — Multi-depth bundle lift & convergence */
         const ch2Tl = gsap.timeline({
-          scrollTrigger: { trigger: "#chapter-two", start: "top 90%", end: "bottom 18%", scrub: 0.55 },
+          scrollTrigger: { trigger: "#chapter-two", start: "top 92%", end: "bottom 14%", scrub: 1.05 },
         });
         ch2Tl
-          .fromTo("[data-obj='ch2-carafe']", { y: 18, scale: 0.97, transformOrigin: "55% 65%" }, { y: -6, scale: 1.01, ease: "none" }, 0)
-          .fromTo("[data-obj='ch2-parcel']", { x: -46, y: 18, rotate: -5, transformOrigin: "22% 62%" }, { x: 0, y: 0, rotate: 0, ease: "none" }, 0);
+          .fromTo("[data-obj='ch2-carafe']", { y: 24, scale: 0.96, transformOrigin: "55% 65%" }, { y: -10, scale: 1.02, ease: "none" }, 0)
+          .fromTo(
+            "[data-obj='ch2-parcel']",
+            { x: -58, y: 28, rotate: -7, transformOrigin: "22% 62%" },
+            { x: 0, y: -4, rotate: 0, ease: "none" },
+            0,
+          );
 
+        /* Ch.03 — Signature 7-Rule Policy Gate: approved glides through, blocked hits resistance & deflects */
         const ch3Tl = gsap.timeline({
-          scrollTrigger: { trigger: "#chapter-three", start: "top 90%", end: "bottom 18%", scrub: 0.55 },
+          scrollTrigger: { trigger: "#chapter-three", start: "top 90%", end: "bottom 14%", scrub: 1.1 },
         });
         ch3Tl
-          .fromTo("[data-obj='ch3-arch']", { y: 10 }, { y: -4, ease: "none" }, 0)
-          .fromTo("[data-obj='ch3-approved']", { y: 26, scale: 0.92, transformOrigin: "50% 76%" }, { y: -6, scale: 1.03, ease: "none" }, 0)
-          .fromTo("[data-obj='ch3-blocked']", { x: -24, rotate: -4, transformOrigin: "18% 72%" }, { x: 0, rotate: 0, ease: "none" }, 0);
+          .fromTo("[data-obj='ch3-arch']", { y: 14 }, { y: -6, ease: "none" }, 0)
+          .fromTo(
+            "[data-obj='ch3-approved']",
+            { y: 34, scale: 0.9, transformOrigin: "50% 76%" },
+            { y: -10, scale: 1.04, ease: "none" },
+            0,
+          )
+          .fromTo(
+            "[data-obj='ch3-blocked']",
+            { x: -18, rotate: -2, transformOrigin: "18% 72%" },
+            {
+              keyframes: [
+                { x: -4, rotate: 0, ease: "none" },
+                { x: -28, rotate: -6, ease: "none" },
+              ],
+            },
+            0,
+          );
 
+        /* Ch.04 — Receipt unrolls smoothly, then wax seal stamps with spring settle */
         const ch4Tl = gsap.timeline({
-          scrollTrigger: { trigger: "#chapter-four", start: "top 88%", end: "center 40%", scrub: 0.5 },
+          scrollTrigger: { trigger: "#chapter-four", start: "top 88%", end: "center 36%", scrub: 0.95 },
         });
         ch4Tl
           .fromTo(
             "[data-obj='ch4-receipt']",
-            { clipPath: "inset(0% 0% 24% 0%)", y: 16 },
-            { clipPath: "inset(0% 0% 0% 0%)", y: -4, ease: "none" },
+            { clipPath: "inset(0% 0% 28% 0%)", y: 22 },
+            { clipPath: "inset(0% 0% 0% 0%)", y: -6, ease: "none" },
             0,
           )
           .fromTo(
             "[data-obj='ch4-seal']",
-            { scale: 1.48, y: -20, rotate: -14 },
-            { scale: 1, y: 0, rotate: 0, ease: "back.out(1.4)" },
-            0.45,
+            { scale: 1.62, y: -26, rotate: -18 },
+            { scale: 1, y: 0, rotate: 0, ease: "back.out(1.7)" },
+            0.48,
           );
+      });
 
-        /* 5. Closing reunion vignette drift */
+      /* Mobile & Tablet (<1024px): tight, lag-free scrubbed choreography */
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        const heroMob = gsap.timeline({
+          scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: 0.9 },
+        });
+        heroMob.to("[data-layer='hero-scene']", { y: -16, scale: 1.025, transformOrigin: "50% 100%", ease: "none" }, 0);
+
         gsap.fromTo(
-          "[data-closing-scene]",
-          { y: 24, scale: 0.98 },
-          {
-            y: -10,
-            scale: 1.02,
-            ease: "none",
-            scrollTrigger: { trigger: "footer", start: "top 90%", end: "bottom bottom", scrub: 0.5 },
-          },
+          "[data-obj='ch1-airplane']",
+          { x: -36, y: 18, rotate: -8 },
+          { x: 24, y: -14, rotate: 4, ease: "none", scrollTrigger: { trigger: "#chapter-one", start: "top 92%", end: "bottom 18%", scrub: 0.9 } },
         );
-      }, rootRef);
+        gsap.fromTo(
+          "[data-obj='ch2-parcel']",
+          { x: -20, y: 12, rotate: -3 },
+          { x: 0, y: 0, rotate: 0, ease: "none", scrollTrigger: { trigger: "#chapter-two", start: "top 92%", end: "bottom 18%", scrub: 0.9 } },
+        );
+        gsap.fromTo(
+          "[data-obj='ch3-approved']",
+          { y: 18, scale: 0.94 },
+          { y: -4, scale: 1.02, ease: "none", scrollTrigger: { trigger: "#chapter-three", start: "top 92%", end: "bottom 18%", scrub: 0.9 } },
+        );
+        gsap.fromTo(
+          "[data-obj='ch3-blocked']",
+          { x: -12, rotate: -2 },
+          { x: -18, rotate: -4, ease: "none", scrollTrigger: { trigger: "#chapter-three", start: "top 92%", end: "bottom 18%", scrub: 0.9 } },
+        );
+        const ch4Mob = gsap.timeline({
+          scrollTrigger: { trigger: "#chapter-four", start: "top 90%", end: "center 40%", scrub: 0.85 },
+        });
+        ch4Mob
+          .fromTo("[data-obj='ch4-receipt']", { clipPath: "inset(0% 0% 22% 0%)", y: 12 }, { clipPath: "inset(0% 0% 0% 0%)", y: -2, ease: "none" }, 0)
+          .fromTo("[data-obj='ch4-seal']", { scale: 1.4, y: -16, rotate: -12 }, { scale: 1, y: 0, rotate: 0, ease: "back.out(1.6)" }, 0.48);
+      });
 
-      revertFn = () => ctx.revert();
+      /* Refresh ScrollTrigger once lazy/eager images finish decoding to avoid jump */
+      const imgs = Array.from(rootRef.current.querySelectorAll("img"));
+      let pendingRefresh = 0;
+      const scheduleRefresh = () => {
+        if (cancelled) return;
+        window.clearTimeout(pendingRefresh);
+        pendingRefresh = window.setTimeout(() => {
+          if (!cancelled) ScrollTrigger.refresh();
+        }, 120);
+      };
+      imgs.forEach((img) => {
+        if (!img.complete) {
+          const handler = () => scheduleRefresh();
+          img.addEventListener("load", handler, { once: true });
+          onLoadRefresh.push(() => img.removeEventListener("load", handler));
+        }
+      });
+      ScrollTrigger.refresh();
+
+      revertFn = () => {
+        window.clearTimeout(pendingRefresh);
+        mm.revert();
+      };
     };
 
-    const schedule = () => {
-      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-        idleId = window.requestIdleCallback(() => { void initGsap(); }, { timeout: 600 });
-      } else {
-        timeoutId = globalThis.setTimeout(() => { void initGsap(); }, 80) as unknown as number;
-      }
-    };
-    schedule();
+    void initGsap();
 
     return () => {
       cancelled = true;
       window.removeEventListener("scroll", onScroll);
-      if (idleId !== null && "cancelIdleCallback" in window) {
-        window.cancelIdleCallback(idleId);
-      }
-      if (timeoutId !== null) globalThis.clearTimeout(timeoutId);
+      onLoadRefresh.forEach((fn) => fn());
       revertFn?.();
     };
   }, []);

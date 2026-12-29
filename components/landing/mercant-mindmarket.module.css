@@ -964,7 +964,15 @@
 
 .demoProductToggle {
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.demoProductToggle:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+.demoProductToggle:active {
+  transform: scale(0.99);
 }
 
 .demoProductSelected {
@@ -1145,6 +1153,34 @@
   border-radius: 12px;
   background: var(--ivory);
   font-size: 14px;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+  animation: ruleCascade 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ruleCascade {
+  from {
+    opacity: 0.85;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ruleRow:nth-child(2) { animation-delay: 25ms; }
+.ruleRow:nth-child(3) { animation-delay: 50ms; }
+.ruleRow:nth-child(4) { animation-delay: 75ms; }
+.ruleRow:nth-child(5) { animation-delay: 100ms; }
+.ruleRow:nth-child(6) { animation-delay: 125ms; }
+.ruleRow:nth-child(7) { animation-delay: 150ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ruleRow,
+  .demoProductToggle {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .ruleBadge {
