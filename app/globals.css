@@ -74,6 +74,28 @@
   --color-chart-foreground-muted: var(----chart-foreground-muted);
   --color-chart-foreground: var(----chart-foreground);
   --color-chart-background: var(----chart-background);
+
+  /* Mercant A+ semantic tokens */
+  --color-bg-canvas: var(--bg-canvas);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-sidebar: var(--bg-sidebar);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-border-mercant: var(--border-mercant);
+  --color-accent-merchant: var(--accent-merchant);
+  --color-accent-data: var(--accent-data);
+  --color-status-ok-bg: var(--status-ok-bg);
+  --color-status-ok-fg: var(--status-ok-fg);
+  --color-status-stop-bg: var(--status-stop-bg);
+  --color-status-stop-fg: var(--status-stop-fg);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-pending-fg: var(--status-pending-fg);
+  --color-status-unavailable-bg: var(--status-unavailable-bg);
+  --color-status-unavailable-fg: var(--status-unavailable-fg);
+
+  --font-ui: var(--font-ui);
+  --font-display: var(--font-display);
 }
 
 /* Light theme (default) */
@@ -142,6 +164,34 @@
   --chart-scale-04: oklch(0.68 0.02 106);
   --chart-scale-05: oklch(0.55 0.025 106);
   --chart-scale-pattern-color: oklch(0.96 0.005 106);
+
+  /* Mercant A+ semantic tokens (light) */
+  --bg-canvas: #FAF5EA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F3EDE0;
+  --bg-sidebar: #15151D;
+  --ink: #15151D;
+  --ink-muted: rgba(21,21,29,0.70);
+  --border-mercant: rgba(21,21,29,0.12);
+  --accent-merchant: #FFD84D;
+  --accent-data: #79A0FC;
+  --status-ok-bg: #E3F7EC;
+  --status-ok-fg: #0E7A45;
+  --status-stop-bg: #FFE6E0;
+  --status-stop-fg: #9E2A1B;
+  --status-pending-bg: #FFF4D6;
+  --status-pending-fg: #8A6100;
+  --status-unavailable-bg: #EDEDED;
+  --status-unavailable-fg: #525252;
+
+  --font-ui: var(--font-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope, "Manrope"), ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion */
+  --ease-mercant: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 200ms;
+  --duration-slow: 220ms;
 }
 
 /* Dark theme (shadcn .dark) */
@@ -199,6 +249,34 @@
   --chart-scale-04: oklch(0.58 0.06 270);
   --chart-scale-05: oklch(0.68 0.07 270);
   --chart-scale-pattern-color: oklch(0.145 0 0);
+
+  /* Mercant A+ semantic tokens (dark) */
+  --bg-canvas: #0E0F14;
+  --bg-surface: #171821;
+  --bg-subtle: #1F212C;
+  --bg-sidebar: #0A0B0F;
+  --ink: #FAF5EA;
+  --ink-muted: rgba(250,245,234,0.68);
+  --border-mercant: rgba(250,245,234,0.12);
+  --accent-merchant: #FFD84D;
+  --accent-data: #79A0FC;
+  --status-ok-bg: #1F3B2D;
+  --status-ok-fg: #6CE6A2;
+  --status-stop-bg: #3B201C;
+  --status-stop-fg: #FF9B8A;
+  --status-pending-bg: #3A3012;
+  --status-pending-fg: #FFD84D;
+  --status-unavailable-bg: #2A2A33;
+  --status-unavailable-fg: #A1A1AA;
+
+  --font-ui: var(--font-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope, "Manrope"), ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion */
+  --ease-mercant: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 200ms;
+  --duration-slow: 220ms;
 }
 
 .max-w-frame {
@@ -352,4 +430,50 @@
   h1, h2, h3, h4 {
     @apply font-heading tracking-[-0.02em];
   }
+}
+
+/* Mercant A+ scoped shadcn token mapping (shell only; frozen pages untouched) */
+.mercant-shell {
+  --background: var(--bg-canvas);
+  --foreground: var(--ink);
+  --card: var(--bg-surface);
+  --card-foreground: var(--ink);
+  --popover: var(--bg-surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--bg-surface);
+  --secondary: var(--bg-subtle);
+  --secondary-foreground: var(--ink);
+  --muted: var(--bg-subtle);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--bg-subtle);
+  --accent-foreground: var(--ink);
+  --border: var(--border-mercant);
+  --input: var(--border-mercant);
+  --ring: var(--accent-merchant);
+  --brand: var(--accent-merchant);
+  --brand-foreground: var(--bg-sidebar);
+  --radius: 0.75rem;
+}
+
+.dark .mercant-shell {
+  --background: var(--bg-canvas);
+  --foreground: var(--ink);
+  --card: var(--bg-surface);
+  --card-foreground: var(--ink);
+  --popover: var(--bg-surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--bg-canvas);
+  --secondary: var(--bg-subtle);
+  --secondary-foreground: var(--ink);
+  --muted: var(--bg-subtle);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--bg-subtle);
+  --accent-foreground: var(--ink);
+  --border: var(--border-mercant);
+  --input: var(--border-mercant);
+  --ring: var(--accent-merchant);
+  --brand: var(--accent-merchant);
+  --brand-foreground: var(--bg-sidebar);
 }

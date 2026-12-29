@@ -36,7 +36,7 @@ const themeStore = {
   setTheme(theme: Theme) {
     document.documentElement.classList.toggle("dark", theme === "dark");
     try {
-      localStorage.setItem("slashcheckout-theme", theme);
+      localStorage.setItem("mercant-theme", theme);
     } catch {
       /* private mode — class still applies for this session */
     }
