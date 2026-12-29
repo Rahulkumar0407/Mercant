@@ -68,7 +68,7 @@ export default function PurchaseRuntimePage() {
       <div className="max-w-frame mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-24 2xl:px-32 py-8 sm:py-12">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-border bg-card px-5 py-3 shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="font-dm-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">slashcheckout</span>
+            <span className="font-dm-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">mercant</span>
             <span className="text-muted-foreground/40">·</span>
             <span className="font-dm-mono text-[11px] uppercase tracking-[0.16em] text-foreground">purchase runtime</span>
           </div>

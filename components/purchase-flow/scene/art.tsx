@@ -192,7 +192,7 @@ export function CommerceArt({ scenario, evaluation, refs }: { scenario: Scenario
       <Solid paths={G.STORE_CAMERA} tone="mid" />
       <g transform={G.STORE_FACE_M} className="sc-screen-scope sc-accent-m">
         <rect className="sc-glass" x={2} y={2} width={116} height={92} rx={3} />
-        <FaceText transform="translate(9 14)" size={4.4} tone="hi">SLASHCHECKOUT STORE</FaceText>
+        <FaceText transform="translate(9 14)" size={4.4} tone="hi">MERCANT STORE</FaceText>
         <FaceText transform="translate(112 13)" size={2.9} tone="lo" anchor="end">6 products · live</FaceText>
         <path className="sc-rule" d="M7 18 H113" />
         {[0, 1, 2].map((index) => {

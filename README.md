@@ -1,4 +1,4 @@
-# SlashCheckout
+# Mercant
 
 **AI makes the sale. You set the limits.**
 
@@ -8,7 +8,7 @@
 [![Razorpay](https://img.shields.io/badge/Razorpay-test%20mode-0C2451)](https://razorpay.com)
 [![Tests](https://img.shields.io/badge/tests-Vitest-6E9F18)](https://vitest.dev)
 
-SlashCheckout is a working agentic-commerce demo built for the **Razorpay AI Buildathon (Track 01: AI Growth & Agentic Commerce)**. It is a fictional specialty-coffee store — **Kindred Coffee Supply** — with 100 SKUs across five categories, where two AI agents act on the same deterministic control plane:
+Mercant is a working agentic-commerce demo built for the **Razorpay AI Buildathon (Track 01: AI Growth & Agentic Commerce)**. It is a fictional specialty-coffee store — **Kindred Coffee Supply** — with 100 SKUs across five categories, where two AI agents act on the same deterministic control plane:
 
 - A **Merchant Agent** sells: conversational upsell, bundles, and cross-sell.
 - A **Buyer Agent** buys: it takes a goal and a budget, plans a cart, and checks out with zero human clicks.
@@ -42,7 +42,7 @@ Every money-adjacent action is bounded by a signed, time-bounded **mandate**, ex
 
 Agents can already browse, decide, and pay. The open question is accountability: **who authorised the spend, what rules applied, and can anyone prove what happened afterwards?**
 
-SlashCheckout answers that with a verifiable trust spine:
+Mercant answers that with a verifiable trust spine:
 
 | Principle | Implementation |
 |---|---|

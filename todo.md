@@ -1,4 +1,4 @@
-# SlashCheckout — Implementation Todo
+# Mercant — Implementation Todo
 
 ## Phase 1: Foundation ✅
 - [x] 1.1 Create Supabase migration: products, skus tables

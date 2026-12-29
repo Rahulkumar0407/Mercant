@@ -39,7 +39,7 @@ async function planCartWithLLM(goal: string, budgetPaise: number, catalog: Await
 
   try {
     const { llm } = await createLLM();
-    const prompt = `You are the Buyer Agent for SlashCheckout. Given a shopper goal and budget, pick a cart of SKUs from the catalog.
+    const prompt = `You are the Buyer Agent for Mercant. Given a shopper goal and budget, pick a cart of SKUs from the catalog.
 
 Goal: ${goal}
 Budget (paise): ${budgetPaise}

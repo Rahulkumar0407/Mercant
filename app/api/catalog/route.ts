@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const rl = rateLimit(`catalog:${getClientKey(request)}`, 100, 60_000);
   if (!rl.allowed) {
     return NextResponse.json(
-      { type: "https://slashcheckout.dev/problems/rate-limited", title: "rate_limited", status: 429, detail: "too many catalog requests" },
+      { type: "https://mercant.dev/problems/rate-limited", title: "rate_limited", status: 429, detail: "too many catalog requests" },
       { status: 429, headers: { "Content-Type": "application/problem+json", "Retry-After": "60" } },
     );
   }

@@ -5,7 +5,7 @@
  * studied: yes · DNA-source: url https://www.agno.com/ (public reference for the user's own brand) · extracted 2026-10-17
 -->
 
-# Design — SlashCheckout
+# Design — Mercant
 
 Locked design system, seeded from a studied DNA (agno.com). Future runs read this
 file first; pages defer to it. Amend intentionally — the file is the rule.
