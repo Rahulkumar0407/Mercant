@@ -5,7 +5,7 @@ export function Footer() {
     { title: "Platform", links: [{ label: "Merchant Agent", href: "/agent-activity" }, { label: "Buyer Agent", href: "/agent-activity" }, { label: "Policy Gate", href: "/dashboard" }, { label: "Receipts", href: "/dashboard" }, { label: "Audit Trail", href: "/dashboard" }] },
     { title: "Developers", links: [{ label: "API Reference", href: "#" }, { label: "Machine Surface", href: "#" }, { label: "Protocol Mapping", href: "#" }, { label: "Tamper Tester", href: "#" }, { label: "Docs", href: "#" }] },
     { title: "Product", links: [{ label: "Dashboard", href: "/dashboard" }, { label: "Catalog", href: "/products" }, { label: "Checkout", href: "/checkout" }, { label: "Agent Activity", href: "/agent-activity" }] },
-    { title: "Company", links: [{ label: "Pricing", href: "#" }, { label: "Enterprise", href: "#" }, { label: "Community", href: "#" }, { label: "support@slashcheckout.dev", href: "mailto:support@slashcheckout.dev" }] },
+    { title: "Company", links: [{ label: "Pricing", href: "#" }, { label: "Enterprise", href: "#" }, { label: "Community", href: "#" }, { label: "support@mercant.dev", href: "mailto:support@mercant.dev" }] },
   ];
 
   return (
@@ -41,7 +41,7 @@ export function Footer() {
             <span className="text-sm text-muted-foreground">AI makes the sale. You set the limits.</span>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <span>© 2026 SlashCheckout</span>
+            <span>© 2026 Mercant</span>
             <Link href="#" className="hover:text-foreground transition-colors">Terms of Service</Link>
             <Link href="#" className="hover:text-foreground transition-colors">Privacy policy</Link>
           </div>
