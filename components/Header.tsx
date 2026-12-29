@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Menu,
   ShoppingCart,
@@ -123,6 +124,7 @@ export function Header() {
   const { theme, setTheme } = useTheme();
   const session = useSession();
   const [mobile, setMobile] = useState(false);
+  const router = useRouter();
   const closeMobile = () => setMobile(false);
   const isDark = theme === "dark";
 
@@ -130,7 +132,7 @@ export function Header() {
     closeMobile();
     const supabase = createClient();
     await supabase.auth.signOut();
-    window.location.href = "/";
+    router.push("/");
   }
 
   return (
@@ -145,7 +147,7 @@ export function Header() {
       <div className="mx-auto flex h-14 max-w-frame items-center justify-between gap-6 rounded-full border border-border bg-card px-5">
         <Link href="/" className="flex shrink-0 items-center gap-2 text-foreground">
           <Image src="/slashcheckout-mark.png" alt="" width={28} height={28} className="size-7 shrink-0" priority />
-          <span className="text-[15px] font-medium tracking-[-0.02em]">SlashCheckout</span>
+          <span className="text-[15px] font-medium tracking-[-0.02em]">Mercant</span>
         </Link>
 
         {/* Desktop nav — shadcn NavigationMenu */}
@@ -283,7 +285,7 @@ export function Header() {
                   <Image src="/slashcheckout-mark.png" alt="" width={36} height={36} className="size-9 shrink-0" />
                   <span className="flex flex-col items-start gap-1">
                     <span className="text-[15px] font-medium leading-none">
-                      SlashCheckout
+                      Mercant
                     </span>
                     <span className="text-[12px] font-normal leading-none text-muted-foreground">
                       Agentic commerce

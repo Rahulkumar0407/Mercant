@@ -2,7 +2,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { verifyReceipt, signReceipt } from "@/lib/policy/receipt";
+import { verifyReceipt, signReceipt, getPolicySigningSecret } from "@/lib/policy/receipt";
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,7 +17,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   }
 
   const body = row.canonical_body;
-  const secret = process.env.POLICY_SIGNING_SECRET ?? "kindred-demo-secret";
+  const secret = getPolicySigningSecret();
 
   const hashValid = verifyReceipt(body);
   const signatureValid = signReceipt(body, secret) === row.signature;

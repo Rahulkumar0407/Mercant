@@ -171,7 +171,7 @@ export function evaluate(
   const marginResult = checkMarginFloor(proposal, config);
   rules.push(marginResult);
   if (marginResult.result === "failed") {
-    return makeVerdict("blocked", marginResult.rule, marginResult.reason, rules, proposal.totalPaise, marginResult.params);
+    return makeVerdict("blocked", marginResult.rule, marginResult.reason, rules, proposal.totalPaise);
   }
 
   // Rule 5: Per-order cap
@@ -213,7 +213,6 @@ function makeVerdict(
   reason: string | undefined,
   rules: RuleEvaluation[],
   totalPaise: number,
-  params?: Record<string, unknown>,
 ): GateVerdict {
   return {
     outcome,

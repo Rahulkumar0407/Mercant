@@ -1,6 +1,6 @@
 // lib/policy/__tests__/audit.test.ts
 import { describe, it, expect } from "vitest";
-import { createAuditEvent, verifyAuditChain, computeAuditHash } from "../audit";
+import { createAuditEvent, verifyAuditChain } from "../audit";
 
 describe("Audit Trail", () => {
   it("creates an audit event with a hash", () => {

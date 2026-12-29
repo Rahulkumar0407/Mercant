@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const supabase = createAdminClient();
   // receipts linked to this buyer's orders
   const { data: orders } = await supabase.from("orders").select("id").eq("buyer_id", profile.userId);
-  const orderIds = (orders ?? []).map((o: any) => o.id);
+  const orderIds = (orders ?? []).map((o: { id: string }) => o.id);
   if (orderIds.length === 0) {
     return NextResponse.json({ receipts: [] });
   }

@@ -42,12 +42,14 @@ export async function createOrder(params: {
 
 export async function capturePayment(paymentId: string, amountPaise: number): Promise<{ id: string; status: string }> {
   const client = getRazorpayClient();
-  const payment = await (client.payments as any).capture(paymentId, amountPaise, "INR");
+  const payments = client.payments as { capture: (id: string, amount: number, currency: string) => Promise<{ id: string; status: string }> };
+  const payment = await payments.capture(paymentId, amountPaise, "INR");
   return { id: payment.id, status: payment.status };
 }
 
 export async function createRefund(paymentId: string, amountPaise: number, notes?: Record<string, string>): Promise<{ id: string; status: string }> {
   const client = getRazorpayClient();
-  const refund = await (client.payments as any).refund(paymentId, { amount: amountPaise, notes: notes ?? {} });
+  const payments = client.payments as { refund: (id: string, opts: { amount: number; notes?: Record<string, string> }) => Promise<{ id: string; status: string }> };
+  const refund = await payments.refund(paymentId, { amount: amountPaise, notes: notes ?? {} });
   return { id: refund.id, status: refund.status };
 }

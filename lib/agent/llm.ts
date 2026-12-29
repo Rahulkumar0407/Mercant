@@ -1,5 +1,7 @@
 // lib/agent/llm.ts - thin LLM provider interface (Gemini + Groq, env-configurable, fallback)
 
+import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
+
 export type LLMProvider = "gemini" | "groq";
 
 export function hasProviderKey(provider: LLMProvider): boolean {
@@ -21,7 +23,7 @@ export function getFallbackProvider(primary: LLMProvider): LLMProvider {
   return primary === "gemini" ? "groq" : "gemini";
 }
 
-export async function createLLM(provider?: LLMProvider): Promise<{ llm: any; provider: LLMProvider }> {
+export async function createLLM(provider?: LLMProvider): Promise<{ llm: BaseChatModel; provider: LLMProvider }> {
   let p = provider ?? getLLMProvider();
   if (!hasProviderKey(p)) {
     const fb = getFallbackProvider(p);

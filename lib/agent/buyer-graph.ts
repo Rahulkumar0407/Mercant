@@ -12,6 +12,7 @@ import { createLLM } from "./llm";
 const MAX_REPLANS = 3;
 
 async function fetchCatalogNode(state: typeof BuyerState.State) {
+  void state;
   try {
     const catalog = await fetchCatalog();
     const snapshot = catalog.map((p) => ({
@@ -124,6 +125,7 @@ async function createQuote(state: typeof BuyerState.State) {
 }
 
 async function checkout(_state: typeof BuyerState.State) {
+  void _state;
   // Deterministic: real money action happens in /api/agent/buy; graph records intent.
   return { error: null };
 }

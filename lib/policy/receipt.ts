@@ -40,7 +40,8 @@ export function buildReceiptBody(params: {
   };
 
   // Compute receipt hash over the canonical body (excluding receiptHash itself)
-  const { receiptHash: _, ...bodyWithoutHash } = body.hashes;
+  const bodyWithoutHash = { ...body.hashes };
+  delete (bodyWithoutHash as { receiptHash?: string }).receiptHash;
   const canonical = JSON.stringify({ ...body, hashes: bodyWithoutHash });
   body.hashes.receiptHash = computeHash(canonical);
 
@@ -56,4 +57,13 @@ export function verifyReceipt(body: ReceiptCanonicalBody): boolean {
 
 export function signReceipt(body: ReceiptCanonicalBody, secret: string): string {
   return createHash("sha256").update(JSON.stringify(body) + secret).digest("hex");
+}
+
+
+export function getPolicySigningSecret(): string {
+  const secret = process.env.POLICY_SIGNING_SECRET;
+  if (!secret) {
+    throw new Error("Missing POLICY_SIGNING_SECRET");
+  }
+  return secret;
 }

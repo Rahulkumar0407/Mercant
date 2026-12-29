@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Mercant abstract commerce network">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8f7f4"/><stop offset="100%" stop-color="#dce5fa"/></linearGradient><linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#3455db"/><stop offset="100%" stop-color="#536c60"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <g stroke="url(#line)" stroke-width="2" fill="none" opacity="0.75">
+    <path d="M180 260 C330 120 520 520 720 260 S1020 180 1080 400"/>
+    <path d="M180 420 C360 560 560 180 760 380 S980 520 1080 300" opacity="0.45"/>
+  </g>
+  <g fill="#151a23">
+    <circle cx="180" cy="260" r="10"/><circle cx="180" cy="420" r="10"/><circle cx="720" cy="260" r="14"/><circle cx="760" cy="380" r="14"/><circle cx="1080" cy="400" r="10"/><circle cx="1080" cy="300" r="10"/>
+  </g>
+  <g fill="#3455db"><circle cx="430" cy="300" r="7"/><circle cx="580" cy="420" r="7"/><circle cx="900" cy="320" r="7"/></g>
+  <g fill="#536c60"><circle cx="300" cy="200" r="6"/><circle cx="620" cy="250" r="6"/><circle cx="820" cy="470" r="6"/></g>
+  <g font-family="Geist, Arial, sans-serif" font-size="15" fill="#151a23">
+    <text x="120" y="230">Merchant</text><text x="120" y="450">Catalog</text><text x="690" y="230">Policy Gate</text><text x="730" y="410">Buyer agent</text><text x="1045" y="375">Receipt</text><text x="1045" y="275">Audit</text>
+  </g>
+</svg>
+echo 'wrote scene-abstract.svg'; ls -lh public/prototype

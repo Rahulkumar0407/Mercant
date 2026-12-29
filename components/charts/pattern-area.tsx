@@ -4,8 +4,9 @@ import { curveMonotoneX } from "@visx/curve";
 import { AreaClosed } from "@visx/shape";
 import { useChartStable } from "./chart-context";
 
-// biome-ignore lint/suspicious/noExplicitAny: d3 curve factory type
-type CurveFactory = any;
+type CurveGeneratorLineOnly = { lineStart(): void; lineEnd(): void; point(x: number, y: number): void; };
+interface CurveGenerator extends CurveGeneratorLineOnly { areaStart(): void; areaEnd(): void; }
+type CurveFactory = (context: CanvasRenderingContext2D | { _?: never }) => CurveGenerator;
 
 export interface PatternAreaProps {
   /** Key in data to use for y values */

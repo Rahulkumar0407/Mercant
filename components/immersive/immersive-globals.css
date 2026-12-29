@@ -1,0 +1,75 @@
+/* Page-specific global hooks for the immersive preview.
+   Imported only by app/preview/mercant-immersive/page.tsx, so these rules do
+   not affect the rest of the application. */
+
+.mrc-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mrcBlink 5.4s infinite;
+}
+
+.mrc-wave-hand {
+  transform-box: fill-box;
+  transform-origin: 30% 70%;
+  animation: mrcWave 4.6s infinite;
+}
+
+.mrc-steam {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mrcSteam 3.2s infinite;
+}
+
+.mrc-float-slow {
+  animation: mrcFloat 6s ease-in-out infinite;
+}
+
+@keyframes mrcBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.08); }
+  96% { transform: scaleY(1); }
+}
+
+@keyframes mrcWave {
+  0%, 84%, 100% { transform: rotate(0deg); }
+  88% { transform: rotate(10deg); }
+  92% { transform: rotate(-6deg); }
+  96% { transform: rotate(4deg); }
+}
+
+@keyframes mrcSteam {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.7; }
+  50% { transform: translateY(-0.35rem) scale(1.05); opacity: 0.45; }
+}
+
+@keyframes mrcFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.5rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mrc-eye,
+  .mrc-wave-hand,
+  .mrc-steam,
+  .mrc-float-slow {
+    animation: none !important;
+  }
+}
+
+/* ── Phase A.2 hero thread: one quiet, one-time draw ── */
+.mrc-hero-thread-draw {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+}
+
+@keyframes mrcHeroThreadDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mrc-hero-thread-draw {
+    animation: mrcHeroThreadDraw 820ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+}

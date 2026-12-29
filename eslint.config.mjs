@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
       "components/purchase-flow/replay/**/*.{ts,tsx}",
       "components/purchase-flow/journey/**/*.{ts,tsx}",
       "lib/purchase-flow/useStory.ts",
+      "components/charts/**/*.{ts,tsx}",
+      "components/landing/**/*.{ts,tsx}",
     ],
     rules: {
       "react-hooks/immutability": "off",

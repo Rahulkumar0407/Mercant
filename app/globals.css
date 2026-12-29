@@ -10,6 +10,7 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+  --font-serif: var(--font-instrument-serif);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -309,6 +310,36 @@
   }
 }
 
+/* Mercant landing palette (scoped to .mercant subtree) */
+.mercant {
+  --background: #F7F5EF;
+  --foreground: #202822;
+  --card: #FFFFFF;
+  --card-foreground: #202822;
+  --popover: #FFFFFF;
+  --popover-foreground: #202822;
+  --primary: #294638;
+  --primary-foreground: #F7F5EF;
+  --secondary: #E7E3D9;
+  --secondary-foreground: #202822;
+  --muted: #E7E3D9;
+  --muted-foreground: #5a635c;
+  --accent: #E7E3D9;
+  --accent-foreground: #202822;
+  --border: #2028221a;
+  --input: #2028221a;
+  --ring: #294638;
+  --brand: #294638;
+  --brand-foreground: #F7F5EF;
+  --brand-accent: #B39A72;
+  --font-sans: var(--font-manrope);
+  --font-heading: var(--font-instrument-serif);
+  --font-mono: var(--font-geist-mono);
+}
+.mercant h1, .mercant h2, .mercant h3, .mercant h4 {
+  font-family: var(--font-instrument-serif);
+}
+
 /* Rule-in — the system entrance (fade + 40px rise + .985 scale). */
 @keyframes rule-in {
   from {
@@ -352,4 +383,13 @@
   h1, h2, h3, h4 {
     @apply font-heading tracking-[-0.02em];
   }
+}
+
+/* === Mercant creative preview: receipt-roll marquee === */
+@keyframes mercant-roll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="mercant-roll"] { animation: none !important; }
 }

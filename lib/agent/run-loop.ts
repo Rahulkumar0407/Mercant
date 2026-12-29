@@ -28,10 +28,11 @@ export async function runAgentLoop(params: {
   maxIterations?: number;
 }): Promise<RunLoopResult> {
   const { llm, tools, systemPrompt, userMessage, history = [], maxIterations = 6 } = params;
-  const llmWithTools = (llm as any).bindTools ? (llm as any).bindTools(tools) : llm;
+  const binder = (llm as { bindTools?: (tools: unknown[]) => unknown }).bindTools;
+  const llmWithTools = binder ? binder(tools) : llm;
   const toolMap = new Map(tools.map((t) => [t.name, t]));
 
-  const messages: any[] = [new SystemMessage(systemPrompt)];
+  const messages: (SystemMessage | HumanMessage | AIMessage | ToolMessage)[] = [new SystemMessage(systemPrompt)];
   for (const h of history) {
     messages.push(h.role === "assistant" ? new AIMessage(h.content) : new HumanMessage(h.content));
   }
@@ -43,10 +44,10 @@ export async function runAgentLoop(params: {
 
   for (let i = 0; i < maxIterations; i++) {
     iterations = i + 1;
-    const res: any = await llmWithTools.invoke(messages);
+    const res = (await (llmWithTools as BaseChatModel).invoke(messages)) as AIMessage;
     messages.push(res);
 
-    const toolCalls = res.tool_calls ?? res.additional_kwargs?.tool_calls ?? [];
+    const toolCalls = (res.tool_calls ?? (res.additional_kwargs as { tool_calls?: unknown[] })?.tool_calls ?? []) as Array<Record<string, unknown>>;
     if (!toolCalls || toolCalls.length === 0) {
       // Final reply
       const reply = typeof res.content === "string" ? res.content : JSON.stringify(res.content);
@@ -54,8 +55,8 @@ export async function runAgentLoop(params: {
     }
 
     for (const tc of toolCalls) {
-      const name = tc.name ?? tc.function?.name;
-      const args = tc.args ?? (tc.function?.arguments ? JSON.parse(tc.function.arguments) : {});
+      const name = (tc.name ?? (tc.function as { name?: string })?.name) as string;
+      const args = (tc.args ?? ((tc.function as { arguments?: string })?.arguments ? JSON.parse((tc.function as { arguments: string }).arguments) : {})) as Record<string, unknown>;
       const tool = toolMap.get(name);
       let result = "";
       try {
@@ -64,7 +65,7 @@ export async function runAgentLoop(params: {
         result = `ERROR: ${e instanceof Error ? e.message : String(e)}`;
       }
       toolResults[name] = result;
-      messages.push(new ToolMessage({ content: result, tool_call_id: tc.id ?? tc.call_id ?? `call_${i}` }));
+      messages.push(new ToolMessage({ content: result, tool_call_id: (tc.id ?? tc.call_id ?? `call_${i}`) as string }));
       trace.push({
         thought: typeof res.content === "string" ? res.content.slice(0, 400) : "",
         toolCall: name,

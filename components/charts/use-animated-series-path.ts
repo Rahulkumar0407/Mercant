@@ -11,8 +11,9 @@ import {
   seriesPathTransitionSignature,
 } from "./series-path-utils";
 
-// biome-ignore lint/suspicious/noExplicitAny: d3 curve factory type
-type CurveFactory = any;
+type CurveGeneratorLineOnly = { lineStart(): void; lineEnd(): void; point(x: number, y: number): void; };
+interface CurveGenerator extends CurveGeneratorLineOnly { areaStart(): void; areaEnd(): void; }
+type CurveFactory = (context: CanvasRenderingContext2D | { _?: never }) => CurveGenerator;
 
 export interface UseAnimatedSeriesPathOptions {
   renderData: Record<string, unknown>[];

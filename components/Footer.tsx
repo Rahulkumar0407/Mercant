@@ -41,7 +41,7 @@ export function Footer() {
             <span className="text-sm text-muted-foreground">AI makes the sale. You set the limits.</span>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <span>© 2026 SlashCheckout</span>
+            <span>© 2026 Mercant</span>
             <Link href="#" className="hover:text-foreground transition-colors">Terms of Service</Link>
             <Link href="#" className="hover:text-foreground transition-colors">Privacy policy</Link>
           </div>

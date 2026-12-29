@@ -18,7 +18,7 @@ if (!supabaseUrl || !serviceRoleKey) {
 const supabase = createClient(supabaseUrl, serviceRoleKey);
 
 async function seed() {
-  console.log("=== SlashCheckout Seed Script ===");
+  console.log("=== Mercant Seed Script ===");
 
   // 1. Seed products
   console.log(`Seeding ${PRODUCTS.length} products...`);

@@ -280,7 +280,7 @@ const TimeSeriesChartCore = memo(function TimeSeriesChartCore({
   );
 
   const bisectDate = useMemo(
-    () => (bisector as any)((d: any) => xAccessor(d)).left,
+    () => bisector((d: Record<string, unknown>) => xAccessor(d)).left,
     [xAccessor]
   );
 
@@ -299,10 +299,10 @@ const TimeSeriesChartCore = memo(function TimeSeriesChartCore({
   const xScale = useMemo(() => {
     const minTime = xDomain
       ? xDomain[0].getTime()
-      : (extent(plotData, (d: any) => xAccessor(d).getTime())[0] ?? 0);
+      : (extent(plotData, (d: Record<string, unknown>) => xAccessor(d).getTime())[0] ?? 0);
     let maxTime = xDomain
       ? xDomain[1].getTime()
-      : (extent(plotData, (d: any) => xAccessor(d).getTime())[1] ?? minTime);
+      : (extent(plotData, (d: Record<string, unknown>) => xAccessor(d).getTime())[1] ?? minTime);
     // Brush defines the viewport — projection horizon is included via brush
     // track extent, not by extending past the selection on the main chart.
     if (!xDomain) {

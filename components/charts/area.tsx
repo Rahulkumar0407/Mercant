@@ -3,9 +3,9 @@
 import { curveMonotoneX } from "@visx/curve";
 import { AreaClosed, LinePath } from "@visx/shape";
 
-// CurveFactory type - simplified version compatible with visx
-// biome-ignore lint/suspicious/noExplicitAny: d3 curve factory type
-type CurveFactory = any;
+type CurveGeneratorLineOnly = { lineStart(): void; lineEnd(): void; point(x: number, y: number): void; };
+interface CurveGenerator extends CurveGeneratorLineOnly { areaStart(): void; areaEnd(): void; }
+type CurveFactory = (context: CanvasRenderingContext2D | { _?: never }) => CurveGenerator;
 
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { AreaGradientDefs } from "./area-gradient-defs";

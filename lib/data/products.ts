@@ -1,4 +1,4 @@
-// lib/data/products.ts — deterministic seed of SlashCheckout SKUs.
+// lib/data/products.ts — deterministic seed of Mercant SKUs.
 // Money is integer subunits (paise). Cost/list/margin are authoritative server-side.
 
 export type Product = {

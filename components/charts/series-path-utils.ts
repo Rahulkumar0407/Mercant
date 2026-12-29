@@ -1,7 +1,16 @@
 import { line as d3Line } from "d3-shape";
+type Path = { _?: never };
 
-// biome-ignore lint/suspicious/noExplicitAny: d3 curve factory type
-type CurveFactory = any;
+type CurveGeneratorLineOnly = {
+  lineStart(): void;
+  lineEnd(): void;
+  point(x: number, y: number): void;
+};
+interface CurveGenerator extends CurveGeneratorLineOnly {
+  areaStart(): void;
+  areaEnd(): void;
+}
+type CurveFactory = (context: CanvasRenderingContext2D | Path) => CurveGenerator;
 
 export interface SeriesPathPoint {
   x: number;
@@ -75,9 +84,10 @@ export function seriesPathFromPoints(
     return "";
   }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const generator = (d3Line as any)()
-    .x((point: any) => point.x)
-    .y((point: any) => point.y)
+    .x((point: SeriesPathPoint) => point.x)
+    .y((point: SeriesPathPoint) => point.y)
     .curve(curve);
 
   return generator(points) ?? "";

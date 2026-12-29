@@ -9,10 +9,12 @@ import { evaluate } from "@/lib/policy/gate";
 import { createLLM } from "./llm";
 
 async function listenToShopper(_state: typeof MerchantState.State) {
+  void _state;
   return {};
 }
 
 async function searchCatalog(_state: typeof MerchantState.State) {
+  void _state;
   try {
     const catalog = await fetchCatalog();
     const snapshot = catalog.map((p) => ({
